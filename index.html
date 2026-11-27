@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taller-Chaparo</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <!-- 1. Apartado para el título -->
+        <div class="navbar-title">
+            <img src="./image/logo.png" alt="Logo" class="navbar-logo">
+            <h1>Taller Chaparro</h1>
+        </div>
+
+        <!-- 2. Apartado para el nombre y el menú desplegable -->
+        <div class="navbar-right">
+            <span class="user-name">Hola, Usuario</span>
+
+            <div class="dropdown">
+                <button class="dropdown-btn"> Opciones </button>
+                <div class="dropdown-content">
+                    <a href="#Iniciarsesion">Iniciar sesion</a>
+                    <a href="#Crearcita">Crear Cita</a>
+                    <a href="#salir" style="color: #d9534f;">Cerrar Sesión</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="contenido">
+        <!-- CARRUSEL DE 3 FOTOS -->
+    <div class="carousel-container">
+        <div class="carousel-slides" id="slides">
+            <!-- Foto 1 (Reemplaza el src con la ruta de tu imagen) -->
+            <div class="slide">
+                <img src="./image/img1.png" alt="Instalaciones 1">
+            </div>
+            <!-- Foto 2 -->
+            <div class="slide">
+                <img src="./image/img2.png" alt="Equipo de trabajo 2">
+            </div>
+            <!-- Foto 3 -->
+            <div class="slide">
+                <img src="./image/img3.png" alt="Atención al cliente 3">
+            </div>
+        </div>
+
+        <!-- Controles de flechas -->
+        <button class="prev-btn" onclick="moverCarrusel(-1)">&#10094;</button>
+        <button class="next-btn" onclick="moverCarrusel(1)">&#10095;</button>
+
+        <!-- Indicadores inferiores -->
+        <div class="dots-container">
+            <span class="dot active" onclick="irASlide(0)"></span>
+            <span class="dot" onclick="irASlide(1)"></span>
+            <span class="dot" onclick="irASlide(2)"></span>
+        </div>
+    </div>
+
+    <!-- MENSAJE LLAMATIVO DEBAJO DEL CARRUSEL -->
+    <section class="visitanos-banner">
+        <h2>¡Visítanos!</h2>
+        <p>Descubre todo lo que tenemos preparado para ti. Te esperamos con la mejor atención.</p>
+        <a href="#ubicacion" class="visitanos-btn">Ver Ubicación y Horarios</a>
+    </section>
+
+    <script>
+        let indiceActual = 0;
+        const slides = document.getElementById('slides');
+        const dots = document.querySelectorAll('.dot');
+        const totalSlides = dots.length;
+
+        function actualizarCarrusel() {
+            slides.style.transform = `translateX(-${indiceActual * 100}%)`;
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === indiceActual);
+            });
+        }
+
+        function moverCarrusel(direccion) {
+            indiceActual = (indiceActual + direccion + totalSlides) % totalSlides;
+            actualizarCarrusel();
+        }
+
+        function irASlide(indice) {
+            indiceActual = indice;
+            actualizarCarrusel();
+        }
+
+        // Cambio automático cada 4 segundos
+        setInterval(() => {
+            moverCarrusel(1);
+        }, 4000);
+    </script>
+    </main>
+    
+</body>
+</html>
