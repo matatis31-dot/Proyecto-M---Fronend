@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - Taller Chaparro</title>
+    <link rel="stylesheet" href="login.css">
+    <!-- Íconos Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+    <div class="login-container">
+        <!-- Lado izquierdo / Superior: Marca y bienvenida -->
+        <div class="login-banner">
+            <img src="../image/logo.png" alt="Logo Taller Chaparro" class="login-logo">
+            <h2>Taller Chaparro</h2>
+            <p>Ingresa a tu cuenta para agendar citas, revisar el estado de tu vehículo y gestionar tus servicios.</p>
+            <a href="../index.html" class="volver-btn">
+                <i class="fa-solid fa-arrow-left"></i> Volver al Inicio
+            </a>
+        </div>
+
+        <!-- Lado derecho / Inferior: Formulario -->
+        <div class="login-form-box">
+            <h1>Iniciar Sesión</h1>
+            <p class="subtitulo">Bienvenido de nuevo, ingresa tus datos</p>
+
+            <form action="#" method="POST">
+                <!-- Campo Correo o Usuario -->
+                <div class="input-group">
+                    <label for="correo">Correo Electrónico</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-envelope input-icon"></i>
+                        <input type="email" id="correo" name="correo" placeholder="ejemplo@correo.com" required>
+                    </div>
+                </div>
+
+                <!-- Campo Contraseña con botón de ojo -->
+                <div class="input-group">
+                    <label for="password">Contraseña</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input type="password" id="password" name="password" placeholder="••••••••" required>
+                        <button type="button" class="toggle-password" onclick="verPassword()">
+                            <i class="fa-solid fa-eye" id="icono-ojo"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recordar y Olvidaste contraseña -->
+                <div class="form-options">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="recordar"> Recordarme
+                    </label>
+                    <a href="recuperar.html" class="forgot-link">¿Olvidaste tu contraseña?</a>
+                </div>
+
+                <!-- Botón Ingresar -->
+                <button type="submit" class="btn-ingresar">Ingresar</button>
+            </form>
+
+        </div>
+    </div>
+
+    <script>
+        function verPassword() {
+            const inputPass = document.getElementById('password');
+            const icono = document.getElementById('icono-ojo');
+
+            if (inputPass.type === 'password') {
+                inputPass.type = 'text';
+                icono.classList.remove('fa-eye');
+                icono.classList.add('fa-eye-slash');
+            } else {
+                inputPass.type = 'password';
+                icono.classList.remove('fa-eye-slash');
+                icono.classList.add('fa-eye');
+            }
+        }
+    </script>
+
+</body>
+</html>

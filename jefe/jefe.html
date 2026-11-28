@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Jefe de Taller - Taller Chaparro</title>
+    <link rel="stylesheet" href="./jefe.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+    <!-- Barra superior -->
+    <header class="navbar">
+        <div class="navbar-title">
+            <img src="./image/logo.png" alt="Logo Taller Chaparro" class="navbar-logo">
+            <div>
+                <h1>Taller Chaparro</h1>
+                <span class="badge-rol">Panel Jefe de Taller</span>
+            </div>
+        </div>
+
+        <div class="navbar-right">
+            <span class="user-name"><i class="fa-solid fa-user-tie"></i> Jefe de Taller</span>
+            <a href="index.html" class="btn-salir"><i class="fa-solid fa-right-from-bracket"></i> Salir</a>
+        </div>
+    </header>
+
+    <main class="contenedor">
+        <!-- Tarjetas de resumen rápido -->
+        <section class="resumen-grid">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+                <div>
+                    <h3 id="total-usuarios">3</h3>
+                    <p>Total Registrados</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-helmet-safety"></i></div>
+                <div>
+                    <h3 id="total-trabajadores">2</h3>
+                    <p>Trabajadores Activos</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-user"></i></div>
+                <div>
+                    <h3 id="total-clientes">1</h3>
+                    <p>Clientes Registrados</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cuadrícula principal: Formulario a la izquierda y Tabla a la derecha -->
+        <div class="panel-grid">
+            <!-- FORMULARIO CREAR USUARIO / TRABAJADOR -->
+            <section class="card-panel">
+                <h2><i class="fa-solid fa-user-plus"></i> Crear Nueva Cuenta</h2>
+                <p class="card-desc">Registra clientes o personal técnico del taller.</p>
+
+                <form id="form-crear-usuario" onsubmit="agregarUsuario(event)">
+                    <!-- Selector de Rol -->
+                    <div class="form-group">
+                        <label for="rol">Tipo de Cuenta</label>
+                        <select id="rol" onchange="verificarRol()" required>
+                            <option value="Trabajador">Trabajador / Mecánico</option>
+                            <option value="Cliente">Cliente</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="nombre">Nombre Completo</label>
+                        <input type="text" id="nombre" placeholder="Ej: Carlos Rodríguez" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="documento">Documento / Cédula</label>
+                        <input type="text" id="documento" placeholder="Ej: 1020304050" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="telefono">Teléfono</label>
+                        <input type="tel" id="telefono" placeholder="Ej: 300 123 4567" required>
+                    </div>
+
+                    <!-- Campo dinámico solo para Trabajadores -->
+                    <div class="form-group" id="grupo-especialidad">
+                        <label for="especialidad">Especialidad / Cargo</label>
+                        <select id="especialidad">
+                            <option value="Mecánica General">Mecánica General</option>
+                            <option value="Frenos y Suspensión">Frenos y Suspensión</option>
+                            <option value="Diagnóstico y Escáner">Diagnóstico y Escáner</option>
+                            <option value="Sistema Eléctrico">Sistema Eléctrico</option>
+                            <option value="Recepción / Auxiliar">Recepción / Auxiliar</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="correo">Correo Electrónico</label>
+                        <input type="email" id="correo" placeholder="usuario@tallerchaparro.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="clave">Contraseña Temporal</label>
+                        <input type="password" id="clave" placeholder="Mínimo 6 caracteres" minlength="6" required>
+                    </div>
+
+                    <button type="submit" class="btn-guardar">
+                        <i class="fa-solid fa-floppy-disk"></i> Registrar Usuario
+                    </button>
+                </form>
+            </section>
+
+            <!-- TABLA DE USUARIOS Y TRABAJADORES -->
+            <section class="card-panel">
+                <div class="tabla-header">
+                    <div>
+                        <h2><i class="fa-solid fa-address-book"></i> Usuarios y Trabajadores</h2>
+                        <p class="card-desc">Listado de cuentas creadas en el sistema.</p>
+                    </div>
+                    <select id="filtro-rol" class="filtro-select" onchange="filtrarTabla()">
+                        <option value="Todos">Todos</option>
+                        <option value="Trabajador">Solo Trabajadores</option>
+                        <option value="Cliente">Solo Clientes</option>
+                    </select>
+                </div>
+
+                <div class="tabla-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Rol</th>
+                                <th>Detalle / Especialidad</th>
+                                <th>Correo</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-cuerpo">
+                            <tr data-rol="Trabajador">
+                                <td><strong>Andrés Gómez</strong><br><small>CC: 1014258963</small></td>
+                                <td><span class="tag tag-trabajador">Trabajador</span></td>
+                                <td>Frenos y Suspensión</td>
+                                <td>andres@tallerchaparro.com</td>
+                                <td><button class="btn-eliminar" onclick="eliminarFila(this)" title="Eliminar"><i class="fa-solid fa-trash"></i></button></td>
+                            </tr>
+                            <tr data-rol="Trabajador">
+                                <td><strong>Luis Martínez</strong><br><small>CC: 1032456789</small></td>
+                                <td><span class="tag tag-trabajador">Trabajador</span></td>
+                                <td>Diagnóstico y Escáner</td>
+                                <td>luis@tallerchaparro.com</td>
+                                <td><button class="btn-eliminar" onclick="eliminarFila(this)" title="Eliminar"><i class="fa-solid fa-trash"></i></button></td>
+                            </tr>
+                            <tr data-rol="Cliente">
+                                <td><strong>María Fernanda López</strong><br><small>CC: 52987412</small></td>
+                                <td><span class="tag tag-cliente">Cliente</span></td>
+                                <td>Tel: 311 456 7890</td>
+                                <td>maria.lopez@gmail.com</td>
+                                <td><button class="btn-eliminar" onclick="eliminarFila(this)" title="Eliminar"><i class="fa-solid fa-trash"></i></button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        // Muestra u oculta el campo Especialidad según el rol elegido
+        function verificarRol() {
+            const rol = document.getElementById('rol').value;
+            const grupoEspecialidad = document.getElementById('grupo-especialidad');
+            grupoEspecialidad.style.display = (rol === 'Trabajador') ? 'block' : 'none';
+        }
+
+        // Agrega el nuevo registro a la tabla
+        function agregarUsuario(event) {
+            event.preventDefault();
+
+            const rol = document.getElementById('rol').value;
+            const nombre = document.getElementById('nombre').value;
+            const documento = document.getElementById('documento').value;
+            const telefono = document.getElementById('telefono').value;
+            const especialidad = document.getElementById('especialidad').value;
+            const correo = document.getElementById('correo').value;
+
+            const detalle = (rol === 'Trabajador') ? especialidad : `Tel: ${telefono}`;
+            const claseTag = (rol === 'Trabajador') ? 'tag-trabajador' : 'tag-cliente';
+
+            const tbody = document.getElementById('tabla-cuerpo');
+            const fila = document.createElement('tr');
+            fila.setAttribute('data-rol', rol);
+
+            fila.innerHTML = `
+                <td><strong>${nombre}</strong><br><small>CC: ${documento}</small></td>
+                <td><span class="tag ${claseTag}">${rol}</span></td>
+                <td>${detalle}</td>
+                <td>${correo}</td>
+                <td><button class="btn-eliminar" onclick="eliminarFila(this)" title="Eliminar"><i class="fa-solid fa-trash"></i></button></td>
+            `;
+
+            tbody.prepend(fila);
+            document.getElementById('form-crear-usuario').reset();
+            verificarRol();
+            actualizarContadores();
+            filtrarTabla();
+        }
+
+        // Elimina una fila de la tabla
+        function eliminarFila(boton) {
+            if (confirm('¿Deseas eliminar este usuario del listado?')) {
+                boton.closest('tr').remove();
+                actualizarContadores();
+            }
+        }
+
+        // Actualiza los números superiores
+        function actualizarContadores() {
+            const filas = document.querySelectorAll('#tabla-cuerpo tr');
+            let trabajadores = 0;
+            let clientes = 0;
+
+            filas.forEach(fila => {
+                if (fila.getAttribute('data-rol') === 'Trabajador') trabajadores++;
+                if (fila.getAttribute('data-rol') === 'Cliente') clientes++;
+            });
+
+            document.getElementById('total-usuarios').textContent = filas.length;
+            document.getElementById('total-trabajadores').textContent = trabajadores;
+            document.getElementById('total-clientes').textContent = clientes;
+        }
+
+        // Filtra la tabla por Trabajadores o Clientes
+        function filtrarTabla() {
+            const filtro = document.getElementById('filtro-rol').value;
+            const filas = document.querySelectorAll('#tabla-cuerpo tr');
+
+            filas.forEach(fila => {
+                const rolFila = fila.getAttribute('data-rol');
+                fila.style.display = (filtro === 'Todos' || rolFila === filtro) ? '' : 'none';
+            });
+        }
+    </script>
+
+</body>
+</html>

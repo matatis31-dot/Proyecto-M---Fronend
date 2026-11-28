@@ -1,0 +1,257 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background-color: #f4f4f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+/* Tarjeta principal dividida en 2 columnas */
+.login-container {
+    display: flex;
+    max-width: 880px;
+    width: 100%;
+    background-color: #ffffff;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 15px 35px rgba(35, 95, 129, 0.2);
+}
+
+/* Panel de identidad (Degradado azul del taller) */
+.login-banner {
+    flex: 1;
+    background: linear-gradient(135deg, #235f81 0%, #3c9ec4 100%);
+    color: #ffffff;
+    padding: 45px 35px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.login-logo {
+    height: 85px;
+    width: auto;
+    object-fit: contain;
+    margin-bottom: 18px;
+    border-radius: 10px;
+}
+
+.login-banner h2 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.login-banner p {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    opacity: 0.92;
+    margin-bottom: 30px;
+}
+
+.volver-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 10px 22px;
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    border-radius: 25px;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.volver-btn:hover {
+    background-color: #ffffff;
+    color: #235f81;
+}
+
+/* Panel del formulario */
+.login-form-box {
+    flex: 1.2;
+    padding: 45px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.login-form-box h1 {
+    color: #235f81;
+    font-size: 1.9rem;
+    margin-bottom: 6px;
+}
+
+.subtitulo {
+    color: #666666;
+    font-size: 0.95rem;
+    margin-bottom: 28px;
+}
+
+/* Campos de entrada */
+.input-group {
+    margin-bottom: 20px;
+}
+
+.input-group label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #333333;
+    margin-bottom: 8px;
+}
+
+.input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-icon {
+    position: absolute;
+    left: 14px;
+    color: #3c9ec4;
+    font-size: 1rem;
+}
+
+.input-wrapper input {
+    width: 100%;
+    padding: 12px 42px 12px 40px;
+    border: 1.5px solid #d5e2e8;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    color: #333;
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.input-wrapper input:focus {
+    border-color: #3c9ec4;
+    box-shadow: 0 0 0 3px rgba(60, 158, 196, 0.18);
+}
+
+/* Botón del ojo para mostrar contraseña */
+.toggle-password {
+    position: absolute;
+    right: 12px;
+    background: none;
+    border: none;
+    color: #777;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.toggle-password:hover {
+    color: #235f81;
+}
+
+/* Opciones adicionales */
+.form-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.88rem;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #555;
+    cursor: pointer;
+}
+
+.forgot-link {
+    color: #235f81;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.forgot-link:hover {
+    text-decoration: underline;
+}
+
+/* Botón principal de envío */
+.btn-ingresar {
+    width: 100%;
+    padding: 13px;
+    background: linear-gradient(135deg, #235f81 0%, #3c9ec4 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 15px rgba(35, 95, 129, 0.25);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-ingresar:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(35, 95, 129, 0.35);
+}
+
+/* Alerta de confirmación en recuperar.html */
+.alerta-exito {
+    background-color: #eaf6fa;
+    border-left: 5px solid #235f81;
+    color: #1b4965;
+    padding: 16px;
+    border-radius: 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.alerta-exito i {
+    font-size: 1.5rem;
+    color: #235f81;
+    margin-top: 2px;
+}
+
+.alerta-exito p {
+    font-size: 0.9rem;
+    margin-top: 4px;
+    line-height: 1.4;
+}
+
+
+/* --- RESPONSIVO PARA CELULARES Y TABLETS --- */
+@media (max-width: 720px) {
+    .login-container {
+        flex-direction: column;
+        max-width: 450px;
+    }
+
+    .login-banner {
+        padding: 30px 25px;
+    }
+
+    .login-banner p {
+        display: none; /* Ahorra espacio vertical en móviles */
+    }
+
+    .login-logo {
+        height: 65px;
+        margin-bottom: 10px;
+    }
+
+    .login-form-box {
+        padding: 30px 25px;
+    }
+}

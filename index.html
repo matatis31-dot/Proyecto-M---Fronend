@@ -1,17 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Taller-Chaparo</title>
+    <title>Taller Chaparro</title>
     <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body>
 
     <header class="navbar">
-        <!-- 1. Apartado para el título -->
+        <!-- 1. Apartado para el logo y el título -->
         <div class="navbar-title">
-            <img src="./image/logo.png" alt="Logo" class="navbar-logo">
+            <img src="./image/logo.png" alt="Logo Taller Chaparro" class="navbar-logo">
             <h1>Taller Chaparro</h1>
         </div>
 
@@ -19,12 +20,11 @@
         <div class="navbar-right">
             <span class="user-name">Hola, Usuario</span>
 
-            <div class="dropdown">
-                <button class="dropdown-btn"> Opciones </button>
+            <div class="dropdown" id="userDropdown">
+                <button class="dropdown-btn" onclick="toggleMenu()">Opciones ▼</button>
                 <div class="dropdown-content">
-                    <a href="#Iniciarsesion">Iniciar sesion</a>
+                    <a href="login/login.html">Iniciar sesión</a>
                     <a href="#Crearcita">Crear Cita</a>
-                    <a href="#salir" style="color: #d9534f;">Cerrar Sesión</a>
                 </div>
             </div>
         </div>
@@ -32,42 +32,133 @@
 
     <main class="contenido">
         <!-- CARRUSEL DE 3 FOTOS -->
-    <div class="carousel-container">
-        <div class="carousel-slides" id="slides">
-            <!-- Foto 1 (Reemplaza el src con la ruta de tu imagen) -->
-            <div class="slide">
-                <img src="./image/img1.png" alt="Instalaciones 1">
+        <div class="carousel-container">
+            <div class="carousel-slides" id="slides">
+                <div class="slide">
+                    <img src="./image/img1.png" alt="Instalaciones 1">
+                </div>
+                <div class="slide">
+                    <img src="./image/img2.png" alt="Equipo de trabajo 2">
+                </div>
+                <div class="slide">
+                    <img src="./image/img3.png" alt="Atención al cliente 3">
+                </div>
             </div>
-            <!-- Foto 2 -->
-            <div class="slide">
-                <img src="./image/img2.png" alt="Equipo de trabajo 2">
-            </div>
-            <!-- Foto 3 -->
-            <div class="slide">
-                <img src="./image/img3.png" alt="Atención al cliente 3">
+
+            <button class="prev-btn" onclick="moverCarrusel(-1)">&#10094;</button>
+            <button class="next-btn" onclick="moverCarrusel(1)">&#10095;</button>
+
+            <div class="dots-container">
+                <span class="dot active" onclick="irASlide(0)"></span>
+                <span class="dot" onclick="irASlide(1)"></span>
+                <span class="dot" onclick="irASlide(2)"></span>
             </div>
         </div>
 
-        <!-- Controles de flechas -->
-        <button class="prev-btn" onclick="moverCarrusel(-1)">&#10094;</button>
-        <button class="next-btn" onclick="moverCarrusel(1)">&#10095;</button>
+        <!-- MENSAJE LLAMATIVO DEBAJO DEL CARRUSEL -->
+        <section class="visitanos-banner">
+            <h2>¡Visítanos!</h2>
+            <p>Descubre todo lo que tenemos preparado para ti. Te esperamos con la mejor atención.</p>
 
-        <!-- Indicadores inferiores -->
-        <div class="dots-container">
-            <span class="dot active" onclick="irASlide(0)"></span>
-            <span class="dot" onclick="irASlide(1)"></span>
-            <span class="dot" onclick="irASlide(2)"></span>
-        </div>
+            <!-- Dos botones desplegables -->
+            <div class="visitanos-botones">
+                <button type="button" class="visitanos-btn" id="btn-ubicacion" onclick="togglePanel('panel-ubicacion', 'btn-ubicacion')">
+                    📍 Ver Ubicación ▼
+                </button>
+                <button type="button" class="visitanos-btn" id="btn-horarios" onclick="togglePanel('panel-horarios', 'btn-horarios')">
+                    🕒 Ver Horarios ▼
+                </button>
+            </div>
+
+            <!-- Desplegable de Ubicación -->
+            <div id="panel-ubicacion" class="panel-desplegable">
+                <div class="panel-header">
+                    <h3>Nuestra Ubicación</h3>
+                    <button type="button" class="cerrar-panel" onclick="cerrarPaneles()">&times;</button>
+                </div>
+                <p><strong>Dirección:</strong> Calle Principal #12-34, Barrio Centro (Edita aquí tu dirección exacta).</p>
+                <p><strong>Referencia:</strong> Frente al parque principal, local azul.</p>
+                <div class="mapa-contenedor">
+                    <!-- Puedes reemplazar el src con el enlace "Insertar un mapa" de Google Maps de tu taller -->
+                    <iframe 
+                        src="https://www.openstreetmap.org/export/embed.html?bbox=-74.225%2C4.575%2C-74.210%2C4.585&layer=mapnik" 
+                        width="100%" 
+                        height="220" 
+                        style="border:0;" 
+                        loading="lazy">
+                    </iframe>
+                </div>
+            </div>
+
+            <!-- Desplegable de Horarios -->
+            <div id="panel-horarios" class="panel-desplegable">
+                <div class="panel-header">
+                    <h3>Horarios de Atención</h3>
+                    <button type="button" class="cerrar-panel" onclick="cerrarPaneles()">&times;</button>
+                </div>
+                <ul class="lista-horarios">
+                    <li><strong>Lunes a Viernes:</strong> <span>8:00 AM - 6:00 PM</span></li>
+                    <li><strong>Sábados:</strong> <span>8:00 AM - 2:00 PM</span></li>
+                    <li><strong>Domingos y Festivos:</strong> <span style="color: #d9534f; font-weight: 600;">Cerrado</span></li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- SECCIÓN DE CUADRADITOS CON LOS SERVICIOS DEL TALLER -->
+        <section class="servicios-seccion">
+            <h2 class="servicios-titulo">Nuestros Servicios</h2>
+            <p class="servicios-subtitulo">Soluciones profesionales y garantizadas para tu vehículo</p>
+
+            <div class="servicios-grid">
+                <div class="servicio-card">
+                    <div class="servicio-icono">💻</div>
+                    <h3>Mantenimiento General</h3>
+                    <p>Revisión preventiva, cambio de aceite, filtros y puesta a punto completa.</p>
+                </div>
+
+                <div class="servicio-card">
+                    <div class="servicio-icono">💻</div>
+                    <h3>Diagnóstico por Escáner</h3>
+                    <p>Detección rápida y precisa de fallas electrónicas y sensores del motor.</p>
+                </div>
+
+                <div class="servicio-card">
+                    <div class="servicio-icono">🛞</div>
+                    <h3>Frenos y Suspensión</h3>
+                    <p>Cambio de pastillas, discos, amortiguadores y alineación para tu seguridad.</p>
+                </div>
+
+                <div class="servicio-card">
+                    <div class="servicio-icono">🔋</div>
+                    <h3>Sistema de frenos</h3>
+                    <p>Cambio de pastillas, bandas, discos, campanas, rectificación y purga del líquido de frenos.</p>
+                </div>
+                <div class="servicio-card">
+                    <div class="servicio-icono">🔋</div>
+                    <h3>Sistema de refrigeración</h3>
+                    <p>Mantenimiento o cambio de radiador, bomba de agua, termostato y motoventilador.</p>
+                </div>
+                <div class="servicio-card">
+                    <div class="servicio-icono">🔋</div>
+                    <h3>Cambio de aceite y filtros</h3>
+                    <p>Sustitución de aceite de motor, filtro de aceite, filtro de aire, filtro de combustible y filtro de cabina.</p>
+                </div>
+            </div>
+        </section>
+            <div class="seccion-titulo">
+        <h1>Revisión técnico-mecánica, peritaje y trámites vehiculares en Colombia</h1>
+        <h3>evisión técnico-mecánica y de emisiones contaminantes, peritaje vehicular 
+            para comprar o vender un usado, trámites vehiculares como traspasos y 
+            levantamientos de prenda, y vendemos CertiMás, el historial del vehículo consultado 
+            con la placa. Agenda en línea, elige la sede y paga sin hacer filas.</h3>
     </div>
-
-    <!-- MENSAJE LLAMATIVO DEBAJO DEL CARRUSEL -->
-    <section class="visitanos-banner">
-        <h2>¡Visítanos!</h2>
-        <p>Descubre todo lo que tenemos preparado para ti. Te esperamos con la mejor atención.</p>
-        <a href="#ubicacion" class="visitanos-btn">Ver Ubicación y Horarios</a>
-    </section>
+    </main>
+    <footer class="footer">
+        <p>&copy; 2024 Taller Chaparro. Todos los derechos reservados.</p>
+    </footer>
 
     <script>
+        // --- LÓGICA DEL CARRUSEL ---
         let indiceActual = 0;
         const slides = document.getElementById('slides');
         const dots = document.querySelectorAll('.dot');
@@ -90,12 +181,47 @@
             actualizarCarrusel();
         }
 
-        // Cambio automático cada 4 segundos
         setInterval(() => {
             moverCarrusel(1);
         }, 4000);
+
+        // --- LÓGICA DEL MENÚ SUPERIOR EN MÓVILES ---
+        function toggleMenu() {
+            document.getElementById('userDropdown').classList.toggle('active');
+        }
+
+        window.addEventListener('click', function(e) {
+            const dropdown = document.getElementById('userDropdown');
+            if (!dropdown.contains(e.target)) {
+                dropdown.classList.remove('active');
+            }
+        });
+
+        // --- LÓGICA DE BOTONES DESPLEGABLES (UBICACIÓN Y HORARIOS) ---
+        function togglePanel(idPanel, idBoton) {
+            const panelSeleccionado = document.getElementById(idPanel);
+            const botonSeleccionado = document.getElementById(idBoton);
+            const estabaAbierto = panelSeleccionado.classList.contains('abierto');
+
+            // Cierra todos los paneles primero para que no se acumulen
+            cerrarPaneles();
+
+            // Si estaba cerrado, lo abre y marca el botón como activo
+            if (!estabaAbierto) {
+                panelSeleccionado.classList.add('abierto');
+                botonSeleccionado.classList.add('activo');
+            }
+        }
+
+        function cerrarPaneles() {
+            document.querySelectorAll('.panel-desplegable').forEach(panel => {
+                panel.classList.remove('abierto');
+            });
+            document.querySelectorAll('.visitanos-btn').forEach(btn => {
+                btn.classList.remove('activo');
+            });
+        }
     </script>
-    </main>
     
 </body>
 </html>

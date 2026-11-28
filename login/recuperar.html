@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperar Contraseña - Taller Chaparro</title>
+    <link rel="stylesheet" href="login.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+    <div class="login-container">
+        <!-- Panel izquierdo: Identidad -->
+        <div class="login-banner">
+            <img src="./image/logo.png" alt="Logo Taller Chaparro" class="login-logo">
+            <h2>Taller Chaparro</h2>
+            <p>¿Olvidaste tu clave de acceso? Te enviaremos un enlace seguro a tu correo para restablecerla.</p>
+            <a href="login.html" class="volver-btn">
+                <i class="fa-solid fa-arrow-left"></i> Volver al Login
+            </a>
+        </div>
+
+        <!-- Panel derecho: Formulario de recuperación -->
+        <div class="login-form-box">
+            <h1>Recuperar Contraseña</h1>
+            <p class="subtitulo">Ingresa el correo registrado en tu cuenta</p>
+
+            <form id="formRecuperar" onsubmit="enviarRecuperacion(event)">
+                <div class="input-group">
+                    <label for="correoRecuperar">Correo Electrónico</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-envelope input-icon"></i>
+                        <input type="email" id="correoRecuperar" placeholder="ejemplo@correo.com" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-ingresar">
+                    <i class="fa-solid fa-paper-plane"></i> Enviar Enlace de Recuperación
+                </button>
+            </form>
+
+            <!-- Mensaje de confirmación oculto inicialmente -->
+            <div id="mensajeExito" class="alerta-exito" style="display: none;">
+                <i class="fa-solid fa-circle-check"></i>
+                <div>
+                    <strong>¡Correo enviado!</strong>
+                    <p>Revisa tu bandeja de entrada (y spam) en <span id="correoMostrado"></span> para crear tu nueva contraseña.</p>
+                </div>
+            </div>
+
+            <p class="registro-texto">
+                ¿Ya recordaste tu clave? <a href="login.html">Inicia sesión aquí</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        function enviarRecuperacion(e) {
+            e.preventDefault();
+            const correo = document.getElementById('correoRecuperar').value;
+            document.getElementById('correoMostrado').textContent = correo;
+            document.getElementById('formRecuperar').style.display = 'none';
+            document.getElementById('mensajeExito').style.display = 'flex';
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+        <!-- Barra superior -->
+    <header class="navbar">
+        <div class="navbar-title">
+            <img src="../image/logo.png" alt="Logo Taller Chaparro" class="navbar-logo">
+            <div>
+                <h1>Taller Chaparro</h1>
+                <span class="badge-jefe">Panel Jefe de Taller</span>
+            </div>
+        </div>
+
+        <div class="navbar-right">
+            <span class="user-name"><i class="fa-solid fa-user-tie"></i> Jefe de Taller</span>
+            <a href="index.html" class="btn-volver-inicio">
+                <i class="fa-solid fa-house"></i> Inicio
+            </a>
+        </div>
+    </header>
+        <main class="contenedor-principal">
+                <!-- FORMULARIO 2: CREAR PROVEEDOR (Oculto por defecto) -->
+            <form id="form-proveedor" class="grid-form" style="display: none;" onsubmit="registrarRegistro(event, 'Proveedor')">
+                <div class="campo">
+                    <label>Razón Social / Empresa *</label>
+                    <input type="text" id="p-empresa" placeholder="Ej: Repuestos El Motor S.A.S" required>
+                </div>
+
+                <div class="campo">
+                    <label>NIT / RUT *</label>
+                    <input type="text" id="p-nit" placeholder="Ej: 900.123.456-7" required>
+                </div>
+
+                <div class="campo">
+                    <label>Nombre del Asesor / Contacto *</label>
+                    <input type="text" id="p-contacto" placeholder="Ej: Laura Gómez" required>
+                </div>
+
+                <div class="campo">
+                    <label>Correo de Pedidos *</label>
+                    <input type="email" id="p-correo" placeholder="ventas@repuestos.com" required>
+                </div>
+
+                <div class="campo">
+                    <label>Teléfono / WhatsApp *</label>
+                    <input type="tel" id="p-telefono" placeholder="Ej: 310 987 6543" required>
+                </div>
+
+                <div class="campo">
+                    <label>Categoría de Suministro *</label>
+                    <select id="p-categoria" required>
+                        <option value="Repuestos de Motor">Repuestos de Motor</option>
+                        <option value="Frenos y Suspensión">Frenos y Suspensión</option>
+                        <option value="Aceites y Lubricantes">Aceites y Lubricantes</option>
+                        <option value="Baterías y Eléctricos">Baterías y Eléctricos</option>
+                        <option value="Herramientas e Insumos">Herramientas e Insumos</option>
+                    </select>
+                </div>
+
+                <div class="campo-boton">
+                    <button type="submit" class="btn-guardar">
+                        <i class="fa-solid fa-truck-ramp-box"></i> Registrar Proveedor
+                    </button>
+                </div>
+            </form>
+        </main>
+</body>
+</html>
