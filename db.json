@@ -1,0 +1,39 @@
+{
+  "usuarios": [
+    {
+      "id": "1",
+      "rol": "Jefe de Taller",
+      "nombre": "Carlos Chaparro",
+      "documento": "1010101010",
+      "telefono": "3001112233",
+      "especialidad": null,
+      "correo": "jefe@tallerchaparro.com",
+      "clave": "123456"
+    },
+    {
+      "id": "2",
+      "rol": "Trabajador",
+      "nombre": "Andrés Gómez",
+      "documento": "1014258963",
+      "telefono": "3004445566",
+      "especialidad": "Frenos y Suspensión",
+      "correo": "andres@tallerchaparro.com",
+      "clave": "123456"
+    }
+  ],
+  "productos": [
+    {
+      "id": "101",
+      "idProducto": 101,
+      "categoria": "Lubricantes",
+      "nombre": "Aceite Sintético 5W-30",
+      "precioUnitario": 45000,
+      "stock": 24,
+      "unidad": "unid.",
+      "imagen": ""
+    }
+  ],
+  "citas": [],
+  "pedidos": [],
+  "proveedores": []
+}

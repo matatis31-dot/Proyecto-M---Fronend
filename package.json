@@ -1,0 +1,8 @@
+{
+  "name": "taller-chaparro-frontend",
+  "version": "1.0.0",
+  "description": "Frontend y API simulada para Taller Chaparro",
+  "scripts": {
+    "api": "json-server db.json --port 3000"
+  }
+}

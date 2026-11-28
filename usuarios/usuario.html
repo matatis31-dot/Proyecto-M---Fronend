@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agendar Cita y Pedidos - Taller Chaparro</title>
+    <link rel="stylesheet" href="./agendar-cita.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+    <!-- Barra Superior -->
+    <header class="navbar">
+        <div class="navbar-title">
+            <img src="../image/logo.png" alt="Logo Taller Chaparro" class="navbar-logo">
+            <h1>Taller Chaparro</h1>
+        </div>
+
+        <div class="navbar-right">
+            <span class="user-name" id="header-usuario"><i class="fa-solid fa-user-check"></i> Andrés Gómez</span>
+            <a href="../index.html" class="btn-volver">Cerrar Sesión</a>
+        </div>
+    </header>
+
+    <!-- SECCIÓN 1: AGENDAR CITA -->
+    <main class="cita-wrapper">
+        <div class="cita-card">
+            <div class="cita-banner">
+                <img src="https://images.unsplash.com/photo-1625047509168-a7026f36de04?auto=format&fit=crop&w=800&q=80" alt="Servicio Automotriz Taller Chaparro" class="cita-foto">
+                <div class="cita-banner-texto">
+                    <h2>Agenda tu Cita</h2>
+                    <p>Reserva tu espacio en nuestro taller y evita filas. Recibirás confirmación inmediata con tu código de ingreso.</p>
+                    <ul class="beneficios-lista">
+                        <li><i class="fa-solid fa-circle-check"></i> Diagnóstico profesional garantizado</li>
+                        <li><i class="fa-solid fa-circle-check"></i> Repuestos originales y certificados</li>
+                        <li><i class="fa-solid fa-circle-check"></i> Seguimiento en tiempo real</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="cita-form-box">
+                <div id="formulario-cita-contenedor">
+                    <h3><i class="fa-solid fa-calendar-plus"></i> Datos de la Cita</h3>
+                    <p class="subtitulo">Completa la información de tu vehículo y el servicio que necesitas.</p>
+
+                    <form id="form-cita" onsubmit="registrarCita(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cita-placa">Placa del Vehículo</label>
+                                <input type="text" id="cita-placa" placeholder="Ej: ABC-123" style="text-transform: uppercase;" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cita-vehiculo">Marca y Modelo</label>
+                                <input type="text" id="cita-vehiculo" placeholder="Ej: Chevrolet Spark GT 2019" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cita-servicio">Tipo de Servicio</label>
+                                <select id="cita-servicio" required>
+                                    <option value="">Selecciona un servicio...</option>
+                                    <option value="Mantenimiento General">Mantenimiento General / Cambio de Aceite</option>
+                                    <option value="Frenos y Suspensión">Frenos y Suspensión</option>
+                                    <option value="Diagnóstico por Escáner">Diagnóstico por Escáner</option>
+                                    <option value="Sistema Eléctrico">Sistema Eléctrico y Batería</option>
+                                    <option value="Revisión Técnico-Mecánica">Revisión Pre-Técnico Mecánica</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cita-prioridad">Nivel de Urgencia</label>
+                                <select id="cita-prioridad">
+                                    <option value="Media">Normal (Mantenimiento)</option>
+                                    <option value="Alta">Alta (Falla perceptible)</option>
+                                    <option value="Urgente">Urgente (Vehículo varado / falla crítica)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cita-fecha">Fecha de la Cita</label>
+                                <input type="date" id="cita-fecha" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cita-hora">Hora Preferida</label>
+                                <select id="cita-hora" required>
+                                    <option value="08:00 AM">08:00 AM</option>
+                                    <option value="09:30 AM">09:30 AM</option>
+                                    <option value="11:00 AM">11:00 AM</option>
+                                    <option value="02:00 PM">02:00 PM</option>
+                                    <option value="03:30 PM">03:30 PM</option>
+                                    <option value="05:00 PM">05:00 PM</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cita-tecnico">Mecánico de Preferencia (Opcional)</label>
+                            <select id="cita-tecnico">
+                                <option value="Sin asignar (El primero disponible)">Sin preferencia (Asignar automáticamente)</option>
+                                <option value="Andrés Gómez">Andrés Gómez — Frenos y Suspensión</option>
+                                <option value="Luis Martínez">Luis Martínez — Diagnóstico y Escáner</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cita-descripcion">Descripción del Problema o Solicitud</label>
+                            <textarea id="cita-descripcion" rows="3" placeholder="Cuéntanos qué ruidos, testigos o detalles presenta tu vehículo..." required></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-success">
+                                <i class="fa-solid fa-check"></i> Confirmar Cita
+                            </button>
+                            <a href="../index.html" class="btn-cancel">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Comprobante al registrar la cita -->
+                <div id="confirmacion-cita" class="confirmacion-box">
+                    <div class="check-circulo">
+                        <i class="fa-solid fa-car-side"></i>
+                    </div>
+                    <h3>¡Cita Registrada con Éxito!</h3>
+                    <p>Tu solicitud quedó guardada en estado <strong>Pendiente</strong>:</p>
+                    <div class="resumen-ticket" id="detalle-ticket-cita"></div>
+                    <button type="button" class="btn-success" style="margin-top: 15px;" onclick="nuevaCita()">
+                        <i class="fa-solid fa-plus"></i> Agendar Otra Cita
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- SECCIÓN 2: SOLICITUD DE REPUESTOS -->
+    <main class="pedido-wrapper">
+        <div class="pedido-card">
+            <div class="pedido-banner">
+                <img src="https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=800&q=80" alt="Repuestos Automotrices" class="pedido-foto">
+                <div class="pedido-banner-texto">
+                    <h2>Solicitud de Repuestos</h2>
+                    <p>Registra las piezas o insumos necesarios para las reparaciones del taller. Cada pedido queda vinculado a tu usuario.</p>
+                    <ul class="beneficios-lista">
+                        <li><i class="fa-solid fa-circle-check"></i> Control de repuestos por placa</li>
+                        <li><i class="fa-solid fa-circle-check"></i> Trazabilidad por solicitante</li>
+                        <li><i class="fa-solid fa-circle-check"></i> Priorización de entregas urgentes</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pedido-form-box">
+                <div id="formulario-pedido-contenedor">
+                    <h3><i class="fa-solid fa-gears"></i> Nuevo Pedido de Repuesto</h3>
+                    <p class="subtitulo">Completa los datos del vehículo y agrega los repuestos requeridos.</p>
+
+                    <form id="form-pedido" onsubmit="enviarPedido(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="pedido-solicitante">Solicitado por (Usuario Activo)</label>
+                                <div class="input-bloqueado">
+                                    <i class="fa-solid fa-id-badge"></i>
+                                    <input type="text" id="pedido-solicitante" value="Andrés Gómez" readonly>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="pedido-placa">Placa del Vehículo / Orden</label>
+                                <input type="text" id="pedido-placa" placeholder="Ej: KLM-458" style="text-transform: uppercase;" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="pedido-vehiculo">Vehículo (Marca / Modelo / Año)</label>
+                                <input type="text" id="pedido-vehiculo" placeholder="Ej: Mazda 3 2021" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="pedido-prioridad">Prioridad del Pedido</label>
+                                <select id="pedido-prioridad">
+                                    <option value="Media">Normal (Stock / Programado)</option>
+                                    <option value="Alta">Alta (Vehículo en elevador)</option>
+                                    <option value="Urgente">Urgente (Entrega inmediata)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="agregar-repuesto-box">
+                            <label>Agregar Repuestos al Pedido</label>
+                            <div class="repuesto-inputs">
+                                <input type="text" id="nombre-repuesto" placeholder="Nombre o referencia (Ej: Pastillas freno delanteras)">
+                                <input type="number" id="cantidad-repuesto" min="1" value="1" title="Cantidad">
+                                <button type="button" class="btn-agregar-item" onclick="agregarItemLista()">
+                                    <i class="fa-solid fa-plus"></i> Añadir
+                                </button>
+                            </div>
+
+                            <ul class="lista-items" id="lista-repuestos">
+                                <li class="lista-vacia">Aún no has añadido repuestos a la lista.</li>
+                            </ul>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="pedido-observaciones">Observaciones o Marca Preferida</label>
+                            <textarea id="pedido-observaciones" rows="2" placeholder="Ej: Preferiblemente repuesto original o marca Bosch..."></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-success">
+                                <i class="fa-solid fa-paper-plane"></i> Registrar Pedido
+                            </button>
+                            <a href="../index.html" class="btn-cancel">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Comprobante al registrar el pedido -->
+                <div id="confirmacion-pedido" class="confirmacion-box">
+                    <div class="check-circulo">
+                        <i class="fa-solid fa-box-open"></i>
+                    </div>
+                    <h3>¡Pedido de Repuestos Registrado!</h3>
+                    <p>La solicitud quedó guardada en <code>db.json</code> en estado <strong>Pendiente</strong>.</p>
+                    <div class="resumen-ticket" id="detalle-ticket-pedido"></div>
+                    <div class="form-actions" style="margin-top: 20px;">
+                        <button type="button" class="btn-success" onclick="nuevoPedido()">
+                            <i class="fa-solid fa-plus"></i> Hacer Otro Pedido
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="./usuario.js"></script>
+</body>
+</html>
