@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agregar o Actualizar Producto - Taller Chaparro</title>
+    <link rel="stylesheet" href="agregar-producto.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+    <!-- Barra Superior -->
+    <header class="navbar">
+        <div class="navbar-title">
+            <img src="../image/logo.png" alt="Logo Taller Chaparro" class="navbar-logo">
+            <div>
+                <h1>Taller Chaparro</h1>
+                <span class="badge-rol">Registro y Actualización de Inventario</span>
+            </div>
+        </div>
+
+        <div class="navbar-right">
+            <a href="productos.html" class="btn-secundario"><i class="fa-solid fa-boxes-stacked"></i> Ver Catálogo (<span id="total-prod-badge">0</span>)</a>
+            <a href="index.html" class="btn-volver"><i class="fa-solid fa-arrow-left"></i> Inicio</a>
+        </div>
+    </header>
+
+    <main class="contenedor">
+        <div class="layout-grid">
+
+            <!-- COLUMNA IZQUIERDA: FORMULARIO -->
+            <section class="card-panel">
+                <h2><i class="fa-solid fa-box-open"></i> Registrar o Actualizar Producto</h2>
+                <p class="card-desc">Si ingresas un <strong>idProducto existente</strong>, se actualizarán sus datos y se sumará el nuevo stock.</p>
+
+                <form id="form-producto" onsubmit="registrarOActualizarProducto(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="idProducto">idProducto (PK)</label>
+                            <input type="number" id="idProducto" min="1" oninput="verificarIdExistente(); actualizarVistaPrevia();" required>
+                            <small id="aviso-id" style="display:block; margin-top:4px; font-weight:600;"></small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="categoria">Categoría</label>
+                            <select id="categoria" onchange="actualizarVistaPrevia()">
+                                <option value="Lubricantes">Lubricantes y Aceites</option>
+                                <option value="Frenos">Frenos y Suspensión</option>
+                                <option value="Filtros">Filtros</option>
+                                <option value="Eléctrico">Sistema Eléctrico</option>
+                                <option value="Motor">Motor y Encendido</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="nombreProducto">Nombre del Producto</label>
+                        <input type="text" id="nombreProducto" placeholder="Ej: Correa de Repartición Gates" oninput="actualizarVistaPrevia()" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="precioUnitario">Precio Unitario ($)</label>
+                            <input type="number" id="precioUnitario" placeholder="Ej: 85000" min="0" step="100" oninput="actualizarVistaPrevia()" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="stock" id="label-stock">Cantidad a Ingresar (Stock)</label>
+                            <input type="number" id="stock" placeholder="Ej: 12" min="0" oninput="actualizarVistaPrevia()" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="unidad">Unidad de Medida</label>
+                            <select id="unidad" onchange="actualizarVistaPrevia()">
+                                <option value="unid.">Unidades (unid.)</option>
+                                <option value="juegos">Juegos</option>
+                                <option value="kits">Kits</option>
+                                <option value="frascos">Frascos</option>
+                                <option value="gal.">Galones (gal.)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fotoArchivo">Foto del Producto (Opcional)</label>
+                            <input type="file" id="fotoArchivo" accept="image/*" onchange="cargarFoto(event)">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="descripcion">Descripción o Referencia Técnica</label>
+                        <textarea id="descripcion" rows="2" placeholder="Ej: Compatible con Chevrolet Aveo / Spark 1.4L..."></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-guardar" id="btn-submit-form">
+                            <i class="fa-solid fa-floppy-disk"></i> Guardar en Catálogo
+                        </button>
+                        <button type="button" class="btn-limpiar" onclick="limpiarFormulario()">Limpiar</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- COLUMNA DERECHA: VISTA PREVIA + INVENTARIO ACTUAL -->
+            <div class="columna-derecha">
+                <section class="card-panel preview-panel">
+                    <h3><i class="fa-solid fa-eye"></i> Vista Previa en Catálogo</h3>
+                    <p class="card-desc">Así se mostrará en la página de Productos:</p>
+
+                    <div class="mini-card-preview">
+                        <div class="mini-foto">
+                            <span class="id-badge" id="prev-id">ID: ---</span>
+                            <img id="prev-img" src="../image/placeholder-producto.jpg   " alt="Vista previa producto">
+                        </div>
+                        <div class="mini-info">
+                            <h4 id="prev-nombre">Nombre del Producto</h4>
+                            <p class="precio-texto" id="prev-precio">$0</p>
+                            <div class="stock-row">
+                                <span class="stock-label">Stock:</span>
+                                <span class="stock-badge stock-alto" id="prev-stock">0 unid.</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tabla sincronizada con todo el inventario -->
+                <section class="card-panel">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <h3><i class="fa-solid fa-warehouse"></i> Inventario Actual</h3>
+                        <small style="color: #666;">Clic en <i class="fa-solid fa-pen"></i> para editar</small>
+                    </div>
+                    <div class="tabla-responsive" style="max-height: 290px; overflow-y: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Producto</th>
+                                    <th>Precio</th>
+                                    <th>Stock</th>
+                                    <th>Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-inventario"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        const STORAGE_KEY = 'tallerChaparro_productos';
+        const IMAGEN_DEFECTO = 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=500&q=80';
+
+        // Catálogo inicial por defecto si es la primera vez que se abre
+        const productosIniciales = [
+            { idProducto: 101, nombre: 'Aceite Sintético 5W-30', categoria: 'Lubricantes', precioUnitario: 45000, stock: 24, unidad: 'unid.', imagen: 'https://images.unsplash.com/photo-1635773054018-22c3883f2f3c?auto=format&fit=crop&w=500&q=80' },
+            { idProducto: 102, nombre: 'Pastillas de Freno Delanteras', categoria: 'Frenos', precioUnitario: 95000, stock: 8, unidad: 'juegos', imagen: 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=500&q=80' },
+            { idProducto: 103, nombre: 'Filtro de Aceite Universal', categoria: 'Filtros', precioUnitario: 22000, stock: 35, unidad: 'unid.', imagen: 'https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=500&q=80' },
+            { idProducto: 104, nombre: 'Batería 12V 65Ah', categoria: 'Eléctrico', precioUnitario: 320000, stock: 2, unidad: 'unid.', imagen: 'https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=500&q=80' },
+            { idProducto: 105, nombre: 'Kit 4 Bujías Iridium', categoria: 'Motor', precioUnitario: 110000, stock: 19, unidad: 'kits', imagen: 'https://images.unsplash.com/photo-1530046339160-ce3e530c7d2f?auto=format&fit=crop&w=500&q=80' },
+            { idProducto: 106, nombre: 'Líquido de Frenos DOT 4', categoria: 'Frenos', precioUnitario: 18500, stock: 6, unidad: 'frascos', imagen: 'https://images.unsplash.com/photo-1625047509168-a7026f36de04?auto=format&fit=crop&w=500&q=80' },
+            { idProducto: 107, nombre: 'Amortiguador Hidráulico', categoria: 'Frenos', precioUnitario: 185000, stock: 3, unidad: 'unid.', imagen: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=500&q=80' },
+            { idProducto: 108, nombre: 'Refrigerante Galón 50/50', categoria: 'Lubricantes', precioUnitario: 34000, stock: 15, unidad: 'gal.', imagen: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=500&q=80' }
+        ];
+
+        function obtenerInventario() {
+            const guardado = localStorage.getItem(STORAGE_KEY);
+            if (!guardado) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(productosIniciales));
+                return productosIniciales;
+            }
+            return JSON.parse(guardado);
+        }
+
+        function guardarInventario(lista) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+            renderizarTablaInventario();
+        }
+
+        let imagenActual = IMAGEN_DEFECTO;
+
+        function cargarFoto(event) {
+            const archivo = event.target.files[0];
+            if (!archivo) return;
+
+            const lector = new FileReader();
+            lector.onload = function(e) {
+                imagenActual = e.target.result;
+                document.getElementById('prev-img').src = imagenActual;
+            };
+            lector.readAsDataURL(archivo);
+        }
+
+        // Detecta si el ID escrito ya existe para rellenar datos y sumar stock
+        function verificarIdExistente() {
+            const id = parseInt(document.getElementById('idProducto').value);
+            const aviso = document.getElementById('aviso-id');
+            const labelStock = document.getElementById('label-stock');
+            const btnSubmit = document.getElementById('btn-submit-form');
+
+            const inventario = obtenerInventario();
+            const existente = inventario.find(p => p.idProducto === id);
+
+            if (existente) {
+                aviso.textContent = `✓ ID existente (${existente.nombre} - Stock actual: ${existente.stock}). Se sumará la nueva cantidad.`;
+                aviso.style.color = '#235f81';
+                labelStock.textContent = `Cantidad a Sumar (Actual: ${existente.stock})`;
+                btnSubmit.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i> Actualizar Producto';
+
+                // Rellena automáticamente si el nombre está vacío
+                if (!document.getElementById('nombreProducto').value) {
+                    document.getElementById('nombreProducto').value = existente.nombre;
+                    document.getElementById('precioUnitario').value = existente.precioUnitario;
+                    document.getElementById('unidad').value = existente.unidad;
+                    document.getElementById('categoria').value = existente.categoria || 'Lubricantes';
+                    imagenActual = existente.imagen;
+                    document.getElementById('prev-img').src = imagenActual;
+                }
+            } else {
+                aviso.textContent = id ? '+ Nuevo ID disponible' : '';
+                aviso.style.color = '#1e8e3e';
+                labelStock.textContent = 'Cantidad Inicial (Stock)';
+                btnSubmit.innerHTML = '<i class="fa-solid fa-plus-circle"></i> Guardar Nuevo Producto';
+            }
+        }
+
+        function actualizarVistaPrevia() {
+            const id = parseInt(document.getElementById('idProducto').value);
+            const nombre = document.getElementById('nombreProducto').value.trim() || 'Nombre del Producto';
+            const precio = parseFloat(document.getElementById('precioUnitario').value) || 0;
+            const cantidadIngresada = parseInt(document.getElementById('stock').value) || 0;
+            const unidad = document.getElementById('unidad').value;
+
+            const existente = obtenerInventario().find(p => p.idProducto === id);
+            const stockFinal = existente ? (existente.stock + cantidadIngresada) : cantidadIngresada;
+
+            document.getElementById('prev-id').textContent = `ID: ${id || '---'}`;
+            document.getElementById('prev-nombre').textContent = nombre;
+            document.getElementById('prev-precio').textContent = '$' + precio.toLocaleString('es-CO');
+
+            const badgeStock = document.getElementById('prev-stock');
+            badgeStock.textContent = `${stockFinal} ${unidad}`;
+
+            badgeStock.className = 'stock-badge ';
+            if (stockFinal > 10) badgeStock.classList.add('stock-alto');
+            else if (stockFinal >= 4) badgeStock.classList.add('stock-medio');
+            else badgeStock.classList.add('stock-bajo');
+        }
+
+        function registrarOActualizarProducto(event) {
+            event.preventDefault();
+
+            const id = parseInt(document.getElementById('idProducto').value);
+            const nombre = document.getElementById('nombreProducto').value.trim();
+            const categoria = document.getElementById('categoria').value;
+            const precio = parseFloat(document.getElementById('precioUnitario').value);
+            const cantidadIngresada = parseInt(document.getElementById('stock').value);
+            const unidad = document.getElementById('unidad').value;
+
+            const inventario = obtenerInventario();
+            const indice = inventario.findIndex(p => p.idProducto === id);
+
+            if (indice !== -1) {
+                // ACTUALIZA el producto existente y suma el stock
+                inventario[indice].nombre = nombre;
+                inventario[indice].categoria = categoria;
+                inventario[indice].precioUnitario = precio;
+                inventario[indice].stock += cantidadIngresada;
+                inventario[indice].unidad = unidad;
+                inventario[indice].imagen = imagenActual;
+                alert(`¡Producto #${id} actualizado! Nuevo stock total: ${inventario[indice].stock} ${unidad}.`);
+            } else {
+                // CREA un nuevo producto
+                inventario.push({
+                    idProducto: id,
+                    nombre: nombre,
+                    categoria: categoria,
+                    precioUnitario: precio,
+                    stock: cantidadIngresada,
+                    unidad: unidad,
+                    imagen: imagenActual
+                });
+                alert(`¡Producto "${nombre}" agregado al catálogo!`);
+            }
+
+            guardarInventario(inventario);
+            limpiarFormulario();
+        }
+
+        function cargarParaEditar(id) {
+            const producto = obtenerInventario().find(p => p.idProducto === id);
+            if (!producto) return;
+
+            document.getElementById('idProducto').value = producto.idProducto;
+            document.getElementById('nombreProducto').value = producto.nombre;
+            document.getElementById('categoria').value = producto.categoria || 'Lubricantes';
+            document.getElementById('precioUnitario').value = producto.precioUnitario;
+            document.getElementById('stock').value = 0;
+            document.getElementById('unidad').value = producto.unidad;
+            imagenActual = producto.imagen;
+            document.getElementById('prev-img').src = imagenActual;
+
+            verificarIdExistente();
+            actualizarVistaPrevia();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function eliminarProducto(id) {
+            if (!confirm(`¿Seguro que deseas eliminar el producto ID #${id} del catálogo?`)) return;
+            const filtrado = obtenerInventario().filter(p => p.idProducto !== id);
+            guardarInventario(filtrado);
+            sugerirSiguienteId();
+        }
+
+        function renderizarTablaInventario() {
+            const inventario = obtenerInventario();
+            const tbody = document.getElementById('tabla-inventario');
+            document.getElementById('total-prod-badge').textContent = inventario.length;
+
+            tbody.innerHTML = '';
+            inventario.forEach(prod => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${prod.idProducto}</strong></td>
+                    <td>
+                        <div class="celda-prod">
+                            <img src="${prod.imagen}" alt="${prod.nombre}">
+                            <span>${prod.nombre}</span>
+                        </div>
+                    </td>
+                    <td>$${prod.precioUnitario.toLocaleString('es-CO')}</td>
+                    <td><strong>${prod.stock}</strong> ${prod.unidad}</td>
+                    <td style="white-space: nowrap;">
+                        <button type="button" onclick="cargarParaEditar(${prod.idProducto})" title="Editar / Sumar Stock"
+                                style="background:#e1f2f8; color:#235f81; border:none; padding:6px 8px; border-radius:6px; cursor:pointer; margin-right:4px;">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button type="button" class="btn-eliminar" onclick="eliminarProducto(${prod.idProducto})" title="Eliminar">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function sugerirSiguienteId() {
+            const inventario = obtenerInventario();
+            const maxId = inventario.reduce((max, p) => Math.max(max, p.idProducto), 100);
+            document.getElementById('idProducto').value = maxId + 1;
+        }
+
+        function limpiarFormulario() {
+            document.getElementById('form-producto').reset();
+            imagenActual = IMAGEN_DEFECTO;
+            document.getElementById('prev-img').src = imagenActual;
+            sugerirSiguienteId();
+            verificarIdExistente();
+            actualizarVistaPrevia();
+        }
+
+        // Inicialización al cargar la página
+        renderizarTablaInventario();
+        sugerirSiguienteId();
+        verificarIdExistente();
+        actualizarVistaPrevia();
+    </script>
+
+</body>
+</html>

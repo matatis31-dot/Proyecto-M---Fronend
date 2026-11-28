@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel del Trabajador - Taller Chaparro</title>
+    <link rel="stylesheet" href="./trabajador.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+    <!-- Barra Superior -->
+    <header class="navbar">
+        <div class="navbar-title">
+            <img src="../image/logo.png" alt="Logo Taller Chaparro" class="navbar-logo">
+            <div>
+                <h1>Taller Chaparro</h1>
+                <span class="badge-rol">Trabajador</span>
+            </div>
+        </div>
+
+        <div class="navbar-right">
+            <span class="user-name"><i class="fa-solid fa-wrench"></i> Andrés Gómez</span>
+            <a href="../index.html" class="btn-salir"><i class="fa-solid fa-right-from-bracket"></i> Salir</a>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+        <!-- Encabezado y Filtros de Estado -->
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">ÓRDENES DE TRABAJO ASIGNADAS</p>
+                <h2>Vehículos en Taller</h2>
+            </div>
+            <div class="filtros-estado">
+                <button class="filtro-btn activo" onclick="filtrarOrdenes('Todos', this)">Todas (<span id="count-todos">3</span>)</button>
+                <button class="filtro-btn" onclick="filtrarOrdenes('Pendiente', this)">Pendientes</button>
+                <button class="filtro-btn" onclick="filtrarOrdenes('En Reparación', this)">En Reparación</button>
+                <button class="filtro-btn" onclick="filtrarOrdenes('Listo para Entrega', this)">Listos</button>
+            </div>
+        </div>
+
+        <!-- Cuadrícula de Órdenes (Adaptado de SoporteList.jsx) -->
+        <div class="cards-grid" id="lista-ordenes">
+
+            <!-- Tarjeta 1 -->
+            <article class="orden-card" data-estado="Pendiente">
+
+                <div class="card-body">
+                    <div class="card-top">
+                        <span class="badge urgente">Urgente</span>
+                        <span class="status-pill estado-pendiente">Pendiente</span>
+                    </div>
+
+                    <h3>Cambio de Pastillas y Discos de Freno</h3>
+                    <p class="vehiculo-info"><i class="fa-solid fa-car"></i> Mazda 3 Touring 2021 • Cliente: María López</p>
+                    <p class="description">
+                        El cliente reporta chirrido metálico al frenar en la rueda delantera derecha y vibración en el pedal.
+                    </p>
+                    <p class="fecha-cita"><i class="fa-regular fa-calendar"></i> Cita: Hoy, 10:30 AM</p>
+
+                    <button class="btn-outline" onclick="avanzarEstado(this)">
+                        <i class="fa-solid fa-rotate"></i> Avanzar Estado
+                    </button>
+                </div>
+            </article>
+
+            <!-- Tarjeta 2 -->
+            <article class="orden-card" data-estado="En Reparación">
+
+                <div class="card-body">
+                    <div class="card-top">
+                        <span class="badge media">Media</span>
+                        <span class="status-pill estado-proceso">En Reparación</span>
+                    </div>
+                    <h3>Mantenimiento Preventivo 30.000 km</h3>
+                    <p class="vehiculo-info"><i class="fa-solid fa-car"></i> Chevrolet Onix 2022 • Cliente: Carlos Ruiz</p>
+                    <p class="description">
+                        Cambio de aceite sintético 5W-30, filtro de aire, filtro de aceite y revisión de niveles generales.
+                    </p>
+                    <p class="fecha-cita"><i class="fa-regular fa-calendar"></i> Cita: Hoy, 08:00 AM</p>
+                    <button class="btn-outline" onclick="avanzarEstado(this)">
+                        <i class="fa-solid fa-rotate"></i> Avanzar Estado
+                    </button>
+                </div>
+            </article>
+
+            <!-- Tarjeta 3 -->
+            <article class="orden-card" data-estado="Listo para Entrega">
+                <div class="card-body">
+                    <div class="card-top">
+                        <span class="badge alta">Alta</span>
+                        <span class="status-pill estado-resuelto">Listo para Entrega</span>
+                    </div>
+
+                    <h3>Diagnóstico por Escáner (Check Engine)</h3>
+                    <p class="vehiculo-info"><i class="fa-solid fa-car"></i> Renault Duster 2020 • Cliente: Jorge Díaz</p>
+                    <p class="description">
+                        Lectura de códigos de falla en sensor de oxígeno, limpieza de cuerpo de aceleración y borrado de testigo.
+                    </p>
+                    <p class="fecha-cita"><i class="fa-regular fa-calendar"></i> Cita: Ayer, 03:00 PM</p>
+
+                    <button class="btn-outline" onclick="avanzarEstado(this)">
+                        <i class="fa-solid fa-rotate"></i> Avanzar Estado
+                    </button>
+                </div>
+            </article>
+
+        </div>
+    </main>
+
+    <script>
+        // Lógica equivalente a cambiarEstado() de SoporteList.jsx
+        function avanzarEstado(boton) {
+            const tarjeta = boton.closest('.orden-card');
+            const pill = tarjeta.querySelector('.status-pill');
+            const estadoActual = tarjeta.getAttribute('data-estado');
+
+            const estados = ['Pendiente', 'En Reparación', 'Listo para Entrega'];
+            const clases = ['estado-pendiente', 'estado-proceso', 'estado-resuelto'];
+
+            const indice = estados.indexOf(estadoActual);
+            const siguienteIndice = (indice + 1) % estados.length;
+
+            const nuevoEstado = estados[siguienteIndice];
+            const nuevaClase = clases[siguienteIndice];
+
+            tarjeta.setAttribute('data-estado', nuevoEstado);
+            pill.textContent = nuevoEstado;
+            pill.className = `status-pill ${nuevaClase}`;
+        }
+
+        function filtrarOrdenes(estado, boton) {
+            document.querySelectorAll('.filtro-btn').forEach(btn => btn.classList.remove('activo'));
+            boton.classList.add('activo');
+
+            const tarjetas = document.querySelectorAll('.orden-card');
+            tarjetas.forEach(card => {
+                const estadoCard = card.getAttribute('data-estado');
+                card.style.display = (estado === 'Todos' || estadoCard === estado) ? 'flex' : 'none';
+            });
+        }
+    </script>
+
+</body>
+</html>
