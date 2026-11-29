@@ -10,7 +10,7 @@ function Trabajador({ onNavigate = () => {} }) {
   const [saludo, setSaludo] = useState("");
   const [servicios, setServicios] = useState([]);
 
-  const API = "http://localhost:5000/Trabajadores";
+  const API = "http://localhost:8080/Trabajadores";
 
   useEffect(() => {
     const cargarServicios = async () => {

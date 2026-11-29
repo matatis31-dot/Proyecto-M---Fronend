@@ -13,21 +13,36 @@ const FORM_INICIAL = {
     estado: "Activo"
 };
 
+const normalizarEstado = (estado) => {
+    if (typeof estado === "boolean") return estado ? "Activo" : "Inactivo";
+    if (typeof estado === "number") return estado === 1 ? "Activo" : "Inactivo";
+    if (typeof estado === "string") {
+        const valor = estado.trim().toLowerCase();
+        if (valor === "true" || valor === "activo" || valor === "active" || valor === "1") return "Activo";
+        if (valor === "pendiente" || valor === "pending") return "Pendiente";
+        if (valor === "false" || valor === "inactivo" || valor === "inactive" || valor === "0") return "Inactivo";
+    }
+    return "Activo";
+};
+
 function Proveedores() {
     const [proveedores, setProveedores] = useState([]);
     const [formData, setFormData] = useState(FORM_INICIAL);
     const [editandoId, setEditandoId] = useState(null);
     const [mostrarModal, setMostrarModal] = useState(false);
+    const [busqueda, setBusqueda] = useState("");
+    const [cargando, setCargando] = useState(true);
 
-    const getAuthHeaders = (incluirJson = false) => {
+    const getAuthHeaders = useCallback((incluirJson = false) => {
         const token = localStorage.getItem("token") || sessionStorage.getItem("token");
         const headers = {};
         if (incluirJson) headers["Content-Type"] = "application/json";
         if (token) headers["Authorization"] = `Bearer ${token}`;
         return headers;
-    };
+    }, []);
 
     const cargarProveedores = useCallback(async (signal) => {
+        setCargando(true);
         try {
             const respuesta = await fetch(API_URL, {
                 signal,
@@ -44,7 +59,7 @@ function Proveedores() {
                 telefono: p.telefonoContacto ?? p.telefono ?? "",
                 correo: p.correoContacto ?? p.correo ?? "",
                 ciudad: p.direccion ?? p.ciudad ?? "Bogotá",
-                estado: typeof p.estado === "boolean" ? (p.estado ? "Activo" : "Inactivo") : (p.estado || "Activo")
+                estado: normalizarEstado(p.estado)
             }));
 
             setProveedores(listaNormalizada);
@@ -52,11 +67,14 @@ function Proveedores() {
             if (error.name !== 'AbortError') {
                 Swal.fire("Error", "No se pudo conectar con la base de datos", "error");
             }
+        } finally {
+            if (!signal?.aborted) setCargando(false);
         }
-    }, []);
+    }, [getAuthHeaders]);
 
     useEffect(() => {
         const controller = new AbortController();
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         cargarProveedores(controller.signal);
         return () => controller.abort();
     }, [cargarProveedores]);
@@ -164,6 +182,12 @@ function Proveedores() {
 
     const activos = proveedores.filter(p => p.estado === "Activo").length;
     const pendientes = proveedores.filter(p => p.estado === "Pendiente").length;
+    const proveedoresFiltrados = proveedores.filter((p) => {
+        const termino = busqueda.trim().toLowerCase();
+        if (!termino) return true;
+        return [p.id, p.proveedor, p.telefono, p.correo, p.ciudad, p.estado]
+            .some((valor) => String(valor ?? "").toLowerCase().includes(termino));
+    });
 
     const getBadgeColor = (estado) => {
         switch (estado) {
@@ -225,12 +249,22 @@ function Proveedores() {
                         <div className="card-header bg-transparent border-0 d-flex justify-content-between align-items-center px-0 mb-3">
                             <h3 className="mb-0 text-white">Listado de Proveedores</h3>
                             <button
+                                type="button"
                                 className="btn btn-registrar"
                                 onClick={abrirModalNuevo}
                             >
                                 <i className="fa-solid fa-plus"></i> Registrar Proveedor
                             </button>
                         </div>
+
+                        <input
+                            type="search"
+                            className="form-control input-dark mb-3"
+                            placeholder="Buscar proveedor..."
+                            aria-label="Buscar proveedor"
+                            value={busqueda}
+                            onChange={(e) => setBusqueda(e.target.value)}
+                        />
 
                         <div className="table-responsive">
                             <table id="tablaProveedores" className="table table-hover nowrap w-100">
@@ -246,7 +280,19 @@ function Proveedores() {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {proveedores.map((p) => (
+                                    {cargando ? (
+                                        <tr>
+                                            <td colSpan="7" className="text-center py-4 text-muted">
+                                                Cargando proveedores...
+                                            </td>
+                                        </tr>
+                                    ) : proveedoresFiltrados.length === 0 ? (
+                                        <tr>
+                                            <td colSpan="7" className="text-center py-4 text-muted">
+                                                {busqueda ? "No se encontraron proveedores." : "No hay proveedores registrados."}
+                                            </td>
+                                        </tr>
+                                    ) : proveedoresFiltrados.map((p) => (
                                         <tr key={p.id}>
                                             <td>{p.id}</td>
                                             <td>{p.proveedor}</td>
@@ -260,14 +306,18 @@ function Proveedores() {
                                             </td>
                                             <td>
                                                 <button
+                                                    type="button"
                                                     className="btn btn-sm btn-warning me-2"
                                                     onClick={() => abrirModalEditar(p)}
+                                                    aria-label={`Editar proveedor ${p.proveedor}`}
                                                 >
                                                     <i className="fa-solid fa-pen"></i>
                                                 </button>
                                                 <button
+                                                    type="button"
                                                     className="btn btn-sm btn-danger"
                                                     onClick={() => eliminarProveedor(p.id)}
+                                                    aria-label={`Eliminar proveedor ${p.proveedor}`}
                                                 >
                                                     <i className="fa-solid fa-trash"></i>
                                                 </button>
@@ -293,6 +343,7 @@ function Proveedores() {
                                     type="button"
                                     className="btn-close btn-close-white"
                                     onClick={limpiarFormulario}
+                                    aria-label="Cerrar"
                                 ></button>
                             </div>
 
@@ -306,6 +357,7 @@ function Proveedores() {
                                             placeholder="Proveedor"
                                             value={formData.proveedor}
                                             onChange={handleChange}
+                                            required
                                         />
                                     </div>
 
@@ -317,6 +369,7 @@ function Proveedores() {
                                             placeholder="Teléfono"
                                             value={formData.telefono}
                                             onChange={handleChange}
+                                            required
                                         />
                                     </div>
 
@@ -328,6 +381,7 @@ function Proveedores() {
                                             placeholder="Correo"
                                             value={formData.correo}
                                             onChange={handleChange}
+                                            required
                                         />
                                     </div>
 
@@ -339,6 +393,7 @@ function Proveedores() {
                                             placeholder="Ciudad"
                                             value={formData.ciudad}
                                             onChange={handleChange}
+                                            required
                                         />
                                     </div>
 

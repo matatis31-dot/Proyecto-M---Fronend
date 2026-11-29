@@ -4,7 +4,7 @@ import logoImg from '../assets/logo.png';
 import '../css/Inventario.css';
 import NavbarInventario from '../components/NavbarInventario';
 
-const API_URL = "http://localhost:3000/productos";
+const API_URL = "http://localhost:8080/productos";
 
 
 const OPCIONES_REPUESTOS = [

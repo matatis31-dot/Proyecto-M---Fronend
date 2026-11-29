@@ -10,7 +10,7 @@ export default function AsignarServicios({ onNavigate }) {
   const [fecha, setFecha] = useState('');
   const [servicios, setServicios] = useState([]);
 
-  const API = 'http://localhost:3000/AsignarServicios';
+  const API = 'http://localhost:8080/AsignarServicios';
 
   useEffect(() => {
     const cargarServicios = async () => {
