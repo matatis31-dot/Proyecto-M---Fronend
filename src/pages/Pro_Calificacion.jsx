@@ -3,8 +3,6 @@ import Swal from 'sweetalert2';
 import NavbarJefe from '../components/NavbarJefe';
 import '../css/Pro_Clasificacion.css';
 
-
-
 const FORMULARIO_INICIAL = {
   proveedor: '',
   fecha: new Date().toISOString().split('T')[0],
@@ -14,13 +12,13 @@ const FORMULARIO_INICIAL = {
   precio: 5
 };
 
-// Instancia base de SweetAlert2 con tema oscuro
 const alertDark = Swal.mixin({
   background: '#18181d',
   color: '#ffffff'
 });
 
-const API = 'http://localhost:3000/Pro_Calificacion';
+const API = 'http://localhost:8080/api/calificaciones';
+
 function Pro_Calificacion() {
   const [calificaciones, setCalificaciones] = useState([]);
   const [modal, setModal] = useState(false);
@@ -28,10 +26,20 @@ function Pro_Calificacion() {
   const [buscar, setBuscar] = useState('');
   const [formulario, setFormulario] = useState(FORMULARIO_INICIAL);
 
-  // Cargar datos del servidor con soporte de cancelación
+  const authHeaders = useCallback((json = false) => {
+    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+    return {
+      ...(json ? { 'Content-Type': 'application/json' } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {})
+    };
+  }, []);
+
   const cargarDatos = useCallback(async (signal) => {
     try {
-      const respuesta = await fetch(API, { signal });
+      const respuesta = await fetch(API, {
+        signal,
+        headers: authHeaders()
+      });
       if (!respuesta.ok) throw new Error('Error al cargar calificaciones');
 
       const datos = await respuesta.json();
@@ -46,7 +54,7 @@ function Pro_Calificacion() {
         });
       }
     }
-  }, []);
+  }, [authHeaders]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -55,7 +63,6 @@ function Pro_Calificacion() {
     return () => controller.abort();
   }, [cargarDatos]);
 
-  // Cálculo derivado del promedio actual
   const promedioFormulario = (
     (Number(formulario.tiempo) +
       Number(formulario.calidad) +
@@ -115,7 +122,7 @@ function Pro_Calificacion() {
 
       const respuesta = await fetch(url, {
         method: metodo,
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(true),
         body: JSON.stringify(payload)
       });
 
@@ -170,7 +177,10 @@ function Pro_Calificacion() {
     if (!confirmacion.isConfirmed) return;
 
     try {
-      const respuesta = await fetch(`${API}/${id}`, { method: 'DELETE' });
+      const respuesta = await fetch(`${API}/${id}`, {
+        method: 'DELETE',
+        headers: authHeaders()
+      });
       if (!respuesta.ok) throw new Error('Error al eliminar');
 
       alertDark.fire({
@@ -193,7 +203,6 @@ function Pro_Calificacion() {
     }
   };
 
-  // Filtrado de calificaciones
   const filtradas = calificaciones.filter((c) => {
     const termino = buscar.toLowerCase();
     const proveedorNombre = (c.proveedor || '').toLowerCase();
@@ -206,7 +215,6 @@ function Pro_Calificacion() {
     );
   });
 
-  // Métricas
   const promedioGeneral =
     calificaciones.length > 0
       ? (

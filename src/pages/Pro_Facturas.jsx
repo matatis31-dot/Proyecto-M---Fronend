@@ -3,7 +3,8 @@ import Swal from 'sweetalert2';
 import NavbarJefe from '../components/NavbarJefe';
 import '../css/Pro_Facturas.css';
 
-const API = 'http://localhost:3000/Pro_Facturas';
+const API = 'http://localhost:8080/api/facturas';
+
 const FORMULARIO_INICIAL = {
   proveedor: '',
   numeroFactura: '',
@@ -12,6 +13,7 @@ const FORMULARIO_INICIAL = {
   formaPago: 'Transferencia',
   estado: 'Pendiente'
 };
+
 const alertDark = Swal.mixin({ background: '#18181d', color: '#ffffff' });
 
 function Pro_Facturas() {
@@ -21,9 +23,20 @@ function Pro_Facturas() {
   const [buscar, setBuscar] = useState('');
   const [formulario, setFormulario] = useState(FORMULARIO_INICIAL);
 
+  const authHeaders = useCallback((json = false) => {
+    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+    return {
+      ...(json ? { 'Content-Type': 'application/json' } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {})
+    };
+  }, []);
+
   const cargarDatos = useCallback(async (signal) => {
     try {
-      const respuesta = await fetch(API, { signal });
+      const respuesta = await fetch(API, {
+        signal,
+        headers: authHeaders()
+      });
       if (!respuesta.ok) throw new Error('Error en la respuesta del servidor');
       const datos = await respuesta.json();
       setFacturas(Array.isArray(datos) ? datos : []);
@@ -33,7 +46,7 @@ function Pro_Facturas() {
         alertDark.fire({ icon: 'error', title: 'Error de conexión', text: 'No se pudieron cargar las facturas.' });
       }
     }
-  }, []);
+  }, [authHeaders]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -86,7 +99,7 @@ function Pro_Facturas() {
     try {
       const respuesta = await fetch(url, {
         method: esEdicion ? 'PUT' : 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(true),
         body: JSON.stringify(payload)
       });
       if (!respuesta.ok) throw new Error('Error al procesar la solicitud');
@@ -123,7 +136,10 @@ function Pro_Facturas() {
     if (!confirmacion.isConfirmed) return;
 
     try {
-      const respuesta = await fetch(`${API}/${id}`, { method: 'DELETE' });
+      const respuesta = await fetch(`${API}/${id}`, {
+        method: 'DELETE',
+        headers: authHeaders()
+      });
       if (!respuesta.ok) throw new Error('Error al eliminar');
       await cargarDatos();
     } catch (error) {

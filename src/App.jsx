@@ -8,10 +8,9 @@ import Pedidos from './pages/Pedidos.jsx';
 import Proveedores from './pages/Proveedores.jsx';
 import Inventario from './pages/Inventario.jsx';
 import GestionClientes from './pages/GestionClientes.jsx';
-
+import Pro_Facturas from './pages/Pro_Facturas.jsx';
+import Pro_Calificacion from './pages/Pro_Calificacion.jsx';
 import ProteccionPaginas from './components/RutasProtegidas.jsx';
-
-
 
 import logo from './assets/logo.png';
 import supra from './assets/supra.png';
@@ -71,9 +70,6 @@ function Landing() {
       }
       console.error(error);
     }
-
-
-
   }
 
   return (
@@ -205,8 +201,6 @@ function Landing() {
   );
 }
 
-
-
 function App() {
   const location = useLocation();
 
@@ -239,6 +233,38 @@ function App() {
         element={
           <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN', 'admin']}>
             <Proveedores />
+          </ProteccionPaginas>
+        }
+      />
+      <Route
+        path="/Facturas"
+        element={
+          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN', 'admin']}>
+            <Pro_Facturas />
+          </ProteccionPaginas>
+        }
+      />
+      <Route
+        path="/Calificacion"
+        element={
+          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN', 'admin']}>
+            <Pro_Calificacion />
+          </ProteccionPaginas>
+        }
+      />
+      <Route
+        path="/Calificaciones"
+        element={
+          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN', 'admin']}>
+            <Pro_Calificacion />
+          </ProteccionPaginas>
+        }
+      />
+      <Route
+        path="/Pro_Calificacion"
+        element={
+          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN', 'admin']}>
+            <Pro_Calificacion />
           </ProteccionPaginas>
         }
       />

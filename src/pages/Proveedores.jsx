@@ -3,7 +3,7 @@ import Swal from 'sweetalert2';
 import NavbarJefe from '../components/NavbarJefe';
 import '../css/proveedores.css';
 
-const API_URL = "http://localhost:3000/Proveedores";
+const API_URL = "http://localhost:8080/api/v1/proveedores";
 
 const FORM_INICIAL = {
     proveedor: "",
@@ -19,14 +19,35 @@ function Proveedores() {
     const [editandoId, setEditandoId] = useState(null);
     const [mostrarModal, setMostrarModal] = useState(false);
 
-    // Cargar proveedores desde la API
+    const getAuthHeaders = (incluirJson = false) => {
+        const token = localStorage.getItem("token") || sessionStorage.getItem("token");
+        const headers = {};
+        if (incluirJson) headers["Content-Type"] = "application/json";
+        if (token) headers["Authorization"] = `Bearer ${token}`;
+        return headers;
+    };
+
     const cargarProveedores = useCallback(async (signal) => {
         try {
-            const respuesta = await fetch(API_URL, { signal });
-            if (!respuesta.ok) throw new Error("Error al obtener los datos");
+            const respuesta = await fetch(API_URL, {
+                signal,
+                headers: getAuthHeaders(false)
+            });
+
+            if (!respuesta.ok) throw new Error(`Error HTTP ${respuesta.status}`);
 
             const datos = await respuesta.json();
-            setProveedores(datos);
+
+            const listaNormalizada = (Array.isArray(datos) ? datos : datos.content || []).map((p) => ({
+                id: p.idProveedor ?? p.id,
+                proveedor: p.nombreEmpresa ?? p.nombre ?? "",
+                telefono: p.telefonoContacto ?? p.telefono ?? "",
+                correo: p.correoContacto ?? p.correo ?? "",
+                ciudad: p.direccion ?? p.ciudad ?? "Bogotá",
+                estado: typeof p.estado === "boolean" ? (p.estado ? "Activo" : "Inactivo") : (p.estado || "Activo")
+            }));
+
+            setProveedores(listaNormalizada);
         } catch (error) {
             if (error.name !== 'AbortError') {
                 Swal.fire("Error", "No se pudo conectar con la base de datos", "error");
@@ -40,7 +61,6 @@ function Proveedores() {
         return () => controller.abort();
     }, [cargarProveedores]);
 
-    // Manejador centralizado para cambios en inputs
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
@@ -72,11 +92,19 @@ function Proveedores() {
     const guardarProveedor = async (e) => {
         e.preventDefault();
 
-        const { proveedor, telefono, correo, ciudad } = formData;
+        const { proveedor, telefono, correo, ciudad, estado } = formData;
         if (!proveedor.trim() || !telefono.trim() || !correo.trim() || !ciudad.trim()) {
             Swal.fire("Campos incompletos", "Debe completar todos los campos", "warning");
             return;
         }
+
+        const payload = {
+            nombreEmpresa: proveedor.trim(),
+            telefonoContacto: telefono.trim(),
+            correoContacto: correo.trim(),
+            direccion: ciudad.trim(),
+            estado: estado === "Activo"
+        };
 
         try {
             const esEdicion = Boolean(editandoId);
@@ -85,11 +113,14 @@ function Proveedores() {
 
             const respuesta = await fetch(url, {
                 method: metodo,
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(formData)
+                headers: getAuthHeaders(true),
+                body: JSON.stringify(payload)
             });
 
-            if (!respuesta.ok) throw new Error();
+            if (!respuesta.ok) {
+                const errData = await respuesta.json().catch(() => null);
+                throw new Error(errData?.message || "No se pudo guardar la información");
+            }
 
             Swal.fire(
                 esEdicion ? "Actualizado" : "Registrado",
@@ -99,8 +130,8 @@ function Proveedores() {
 
             limpiarFormulario();
             cargarProveedores();
-        } catch {
-            Swal.fire("Error", "No se pudo guardar la información", "error");
+        } catch (error) {
+            Swal.fire("Error", error.message || "No se pudo guardar la información", "error");
         }
     };
 
@@ -117,7 +148,11 @@ function Proveedores() {
         if (!confirmacion.isConfirmed) return;
 
         try {
-            const respuesta = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+            const respuesta = await fetch(`${API_URL}/${id}`, {
+                method: "DELETE",
+                headers: getAuthHeaders(false)
+            });
+
             if (!respuesta.ok) throw new Error();
 
             Swal.fire("Eliminado", "Proveedor eliminado correctamente", "success");
@@ -127,7 +162,6 @@ function Proveedores() {
         }
     };
 
-    // Cálculos derivados del estado
     const activos = proveedores.filter(p => p.estado === "Activo").length;
     const pendientes = proveedores.filter(p => p.estado === "Pendiente").length;
 
@@ -247,7 +281,6 @@ function Proveedores() {
                 </div>
             </div>
 
-            {/* Modal controlado por estado de React */}
             {mostrarModal && (
                 <div className="modal fade show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
                     <div className="modal-dialog modal-dialog-centered">
