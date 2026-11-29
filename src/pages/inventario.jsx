@@ -1,6 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
-import logoImg from '../assets/logo.png';
 import '../css/Inventario.css';
 import NavbarInventario from '../components/NavbarInventario';
 
@@ -28,18 +27,19 @@ function Inventario({ setVistaActual }) {
     cantidad: ""
   });
 
-  const consultarP = async () => {
+  const consultarP = useCallback(async () => {
     try {
       const respuesta = await axios.get(API_URL);
       setProductos(respuesta.data);
     } catch (error) {
       console.error("Error al consultar API:", error);
     }
-  };
+  }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     consultarP();
-  }, []);
+  }, [consultarP]);
 
   const obtenerEstadoYBadge = (cantidadNum) => {
     if (cantidadNum === 0) {
