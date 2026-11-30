@@ -4,6 +4,7 @@ import Swal from 'sweetalert2';
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 
 import InicioJefe from './pages/InicioJefe.jsx';
+import GestionUsuarios from './pages/GestionUsuarios.jsx';
 import Pedidos from './pages/Pedidos.jsx';
 import Proveedores from './pages/Proveedores.jsx';
 import Inventario from './pages/Inventario.jsx';
@@ -578,6 +579,14 @@ function App() {
         element={
           <ProteccionPaginas rolesPermitidos={['CLIENTE', 'SUPER_ADMIN']}>
             <GestionClientes />
+          </ProteccionPaginas>
+        }
+      />
+      <Route
+        path="/GestionUsuarios"
+        element={
+          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN']}>
+            <GestionUsuarios />
           </ProteccionPaginas>
         }
       />
