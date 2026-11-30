@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
+import logoImg from '../assets/logo.png';
 import '../css/Inventario.css';
-import NavbarInventario from '../components/NavbarInventario';
+import { CerrarSesion } from '../utils/CerrarSesion.js';
 
 const API_URL = "http://localhost:8080/productos";
-
 
 const OPCIONES_REPUESTOS = [
   "Aceite Sintético 10W40",
@@ -19,22 +20,28 @@ const OPCIONES_REPUESTOS = [
   "Bujía de Iridio"
 ];
 
-function Inventario({ setVistaActual }) {
+function Inventario() {
   const [productos, setProductos] = useState([]);
   const [formData, setFormData] = useState({
     id: "",
     Lproducto: "",
     cantidad: ""
   });
+  const navigate = useNavigate();
+
+  const obtenerConfigAuth = useCallback(() => {
+    const token = sessionStorage.getItem('token');
+    return token ? { headers: { Authorization: `Bearer ${token}` } } : {};
+  }, []);
 
   const consultarP = useCallback(async () => {
     try {
-      const respuesta = await axios.get(API_URL);
-      setProductos(respuesta.data);
+      const respuesta = await axios.get(API_URL, obtenerConfigAuth());
+      setProductos(Array.isArray(respuesta.data) ? respuesta.data : []);
     } catch (error) {
       console.error("Error al consultar API:", error);
     }
-  }, []);
+  }, [obtenerConfigAuth]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -71,7 +78,7 @@ function Inventario({ setVistaActual }) {
     };
 
     try {
-      await axios.post(API_URL, nuevoProducto);
+      await axios.post(API_URL, nuevoProducto, obtenerConfigAuth());
       await consultarP();
       setFormData({ id: "", Lproducto: "", cantidad: "" });
 
@@ -104,7 +111,7 @@ function Inventario({ setVistaActual }) {
     };
 
     try {
-      await axios.put(`${API_URL}/${formData.id}`, productoActualizado);
+      await axios.put(`${API_URL}/${formData.id}`, productoActualizado, obtenerConfigAuth());
       await consultarP();
       setFormData({ id: "", Lproducto: "", cantidad: "" });
 
@@ -118,7 +125,7 @@ function Inventario({ setVistaActual }) {
   const eliminarProducto = async (producto) => {
     if (window.confirm(`¿Desea eliminar este producto? ${producto.Lproducto}`)) {
       try {
-        await axios.delete(`${API_URL}/${producto.id}`);
+        await axios.delete(`${API_URL}/${producto.id}`, obtenerConfigAuth());
         consultarP();
       } catch (error) {
         console.error("Error al eliminar:", error);
@@ -127,77 +134,101 @@ function Inventario({ setVistaActual }) {
     }
   };
 
+  const logout = () => {
+    CerrarSesion();
+    navigate('/', { replace: true });
+  };
+
   const activos = productos.filter((p) => p.estado === "Activo").length;
   const bajoStock = productos.filter((p) => p.estado === "Bajo Stock").length;
   const sinStock = productos.filter((p) => p.estado === "Sin Stock").length;
 
   return (
     <>
-      <div className="d-flex">
-        <NavbarInventario setVistaActual={setVistaActual} />
+      <div className="dashboard-layout">
+        {/* BARRA SUPERIOR AZUL */}
+        <header className="navbar-superior">
+          <div className="navbar-logo">
+            <img src={logoImg} alt="Logo Taller" />
+            <div>
+              <h2>Taller De Betancourt</h2>
+              <p>Módulo de Inventario</p>
+            </div>
+          </div>
 
-        <div className="dashboard-layout">
-          <main className="dashboard-main">
-            <header className="topbar">
-              <div>
-                <p>Bienvenido</p>
-              </div>
-              <div className="inventario-info">
-                <i className="fa-solid fa-boxes-stacked"></i>
-                <span>Gestión Inventario</span>
-              </div>
-            </header>
+          <nav className="navbar-menu">
+            <a href="#inventario" className="active">
+              <i className="fa-solid fa-boxes-stacked"></i>
+              <span>Inventario</span>
+            </a>
+            <button type="button" onClick={logout} title="Cerrar Sesión">
+              <i className="fa-solid fa-right-from-bracket"></i>
+              <span>Cerrar Sesión</span>
+            </button>
+          </nav>
+        </header>
 
-            <section className="row g-4 mb-4">
-              <div className="col-lg-4 col-md-4">
-                <div className="card-resumen">
-                  <i className="fa-solid fa-check-to-slot"></i>
-                  <div>
-                    <h3>{activos}</h3>
-                    <p>Productos activos</p>
-                  </div>
-                </div>
-              </div>
+        {/* CONTENIDO PRINCIPAL */}
+        <main className="dashboard-main">
+          <div className="topbar">
+            <div>
+              <p>Bienvenido</p>
+            </div>
+            <div className="inventario-info">
+              <i className="fa-solid fa-boxes-stacked"></i>
+              <span>Gestión Inventario</span>
+            </div>
+          </div>
 
-              <div className="col-lg-4 col-md-4">
-                <div className="card-resumen">
-                  <i className="fa-solid fa-triangle-exclamation"></i>
-                  <div>
-                    <h3>{bajoStock}</h3>
-                    <p>Productos con bajo stock</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="col-lg-4 col-md-4">
-                <div className="card-resumen">
-                  <i className="fa-solid fa-ban"></i>
-                  <div>
-                    <h3>{sinStock}</h3>
-                    <p>Productos sin stock</p>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <section className="panel-table container-fluid">
-              <div className="cabecera-tabla d-flex justify-content-between align-items-center mb-3">
+          <section className="row g-4 mb-4">
+            <div className="col-lg-4 col-md-4">
+              <div className="card-resumen">
+                <i className="fa-solid fa-check-to-slot"></i>
                 <div>
-                  <span>Productos</span>
+                  <h3>{activos}</h3>
+                  <p>Productos activos</p>
                 </div>
-                <button 
-                  className="btn btn-inventario" 
-                  data-bs-toggle="modal" 
-                  data-bs-target="#modalProducto"
-                  onClick={() => setFormData({ id: "", Lproducto: "", cantidad: "" })}
-                >
-                  <i className="fa-solid fa-plus"></i> Agregar
-                </button>
               </div>
-            </section>
+            </div>
+
+            <div className="col-lg-4 col-md-4">
+              <div className="card-resumen">
+                <i className="fa-solid fa-triangle-exclamation"></i>
+                <div>
+                  <h3>{bajoStock}</h3>
+                  <p>Productos con bajo stock</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="col-lg-4 col-md-4">
+              <div className="card-resumen">
+                <i className="fa-solid fa-ban"></i>
+                <div>
+                  <h3>{sinStock}</h3>
+                  <p>Productos sin stock</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="panel-table container-fluid">
+            <div className="cabecera-tabla d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <span>Productos</span>
+              </div>
+              <button
+                className="btn btn-inventario"
+                data-bs-toggle="modal"
+                data-bs-target="#modalProducto"
+                onClick={() => setFormData({ id: "", Lproducto: "", cantidad: "" })}
+              >
+                <i className="fa-solid fa-plus"></i> Agregar
+              </button>
+            </div>
 
             <div className="tabla-inventario">
-              <table id="tablaProductos" className="table align-middle">
+              <table id="tablaProductos" className="table align-middle mb-0">
                 <thead>
                   <tr>
                     <th>Nombre Producto</th>
@@ -217,15 +248,18 @@ function Inventario({ setVistaActual }) {
                         </span>
                       </td>
                       <td>
-                        <button 
+                        <button
                           className="btn btn-sm btn-warning me-2"
-                          data-bs-toggle="modal" 
+                          data-bs-toggle="modal"
                           data-bs-target="#modalModificar"
                           onClick={() => prepararModificacion(prod)}
                         >
                           <i className="fa-solid fa-pen-to-square"></i>
                         </button>
-                        <button className="btn btn-sm btn-outline-danger me-2" onClick={() => eliminarProducto(prod)}>
+                        <button
+                          className="btn btn-sm btn-outline-danger me-2"
+                          onClick={() => eliminarProducto(prod)}
+                        >
                           <i className="fa-solid fa-trash"></i>
                         </button>
                       </td>
@@ -234,14 +268,14 @@ function Inventario({ setVistaActual }) {
                 </tbody>
               </table>
             </div>
-          </main>
-        </div>
+          </section>
+        </main>
       </div>
 
-      {}
+      {/* Modal Nuevo Producto */}
       <div className="modal fade" id="modalProducto" tabIndex="-1" aria-labelledby="modalProductoLabel" aria-hidden="true">
         <div className="modal-dialog modal-dialog-centered">
-          <div className="modal-content modal-login text-bg-dark border-secondary">
+          <div className="modal-content modal-login border-secondary">
             <div className="modal-header border-0">
               <h2 className="modal-title w-100 text-center" id="modalProductoLabel">
                 Nuevo Producto
@@ -251,16 +285,16 @@ function Inventario({ setVistaActual }) {
             <div className="modal-body">
               <form id="formProducto" onSubmit={handleSubmit}>
                 <div className="mb-3">
-                  <select 
-                    name="Lproducto" 
-                    className="form-select bg-dark text-white border-secondary" 
-                    required 
-                    value={formData.Lproducto} 
+                  <select
+                    name="Lproducto"
+                    className="form-select"
+                    required
+                    value={formData.Lproducto}
                     onChange={handleChange}
                   >
                     <option value="" disabled hidden>Seleccione una opción</option>
                     {OPCIONES_REPUESTOS.map((item, idx) => (
-                      <option key={idx} value={item} style={{ backgroundColor: '#212529', color: '#fff' }}>
+                      <option key={idx} value={item}>
                         {item}
                       </option>
                     ))}
@@ -289,10 +323,10 @@ function Inventario({ setVistaActual }) {
         </div>
       </div>
 
-      {}
+      {/* Modal Modificar Producto */}
       <div className="modal fade" id="modalModificar" tabIndex="-1" aria-labelledby="modalModificarLabel" aria-hidden="true">
         <div className="modal-dialog modal-dialog-centered">
-          <div className="modal-content modal-login text-bg-dark border-secondary">
+          <div className="modal-content modal-login border-secondary">
             <div className="modal-header border-0">
               <h2 className="modal-title w-100 text-center" id="modalModificarLabel">
                 Modificar Producto
@@ -302,26 +336,26 @@ function Inventario({ setVistaActual }) {
             <div className="modal-body">
               <form id="formModificar" onSubmit={handleUpdate}>
                 <div className="mb-3">
-                  <label className="form-label text-white-50">Nombre del Producto</label>
+                  <label className="form-label">Nombre del Producto</label>
                   <select
                     name="Lproducto"
                     value={formData.Lproducto}
                     onChange={handleChange}
-                    className="form-select bg-dark text-white border-secondary mb-3"
+                    className="form-select mb-3"
                     required
                   >
                     <option value="" disabled hidden>
                       Seleccione Nombre del Producto
                     </option>
                     {OPCIONES_REPUESTOS.map((prod, idx) => (
-                      <option key={idx} value={prod} style={{ backgroundColor: '#212529', color: '#fff' }}>
+                      <option key={idx} value={prod}>
                         {prod}
                       </option>
                     ))}
                   </select>
                 </div>
                 <div className="mb-3">
-                  <label className="form-label text-white-50">Cantidad</label>
+                  <label className="form-label">Cantidad</label>
                   <input
                     type="number"
                     name="cantidad"
