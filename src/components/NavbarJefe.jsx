@@ -53,6 +53,10 @@ function NavbarJefe() {
               <NavLink className="nav-link" to="/Calificaciones">Calificaciones</NavLink>
             </li>
 
+              <li className="nav-item">
+              <NavLink className="nav-link" to="/GestionUsuarios">Usuarios</NavLink>
+            </li>
+
             <li className="nav-item ms-2">
               <button className="btn btn-login-nav" onClick={logout}>
                 Cerrar Sesion
