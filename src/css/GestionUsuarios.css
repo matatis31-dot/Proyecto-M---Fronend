@@ -1,0 +1,57 @@
+@media (max-width: 1024px) { 
+
+  .pantalla-servicios .contenedor { 
+
+    flex-direction: column; 
+
+  } 
+
+ 
+
+  .pantalla-servicios .panel-izquierdo, 
+
+  .pantalla-servicios .panel-derecho { 
+
+    width: 100%; 
+
+  } 
+
+ 
+
+  .pantalla-servicios .formulario { 
+
+    grid-template-columns: 1fr; 
+
+  } 
+
+ 
+
+  .pantalla-servicios .asignar { 
+
+    grid-column: span 1; 
+
+  } 
+
+} 
+
+ 
+
+@media (max-width: 480px) { 
+
+  .pantalla-servicios .encabezado { 
+
+    flex-direction: column; 
+
+  } 
+
+ 
+
+  .pantalla-servicios .modulo { 
+
+    flex-direction: column; 
+
+    text-align: center; 
+
+  } 
+
+} 
