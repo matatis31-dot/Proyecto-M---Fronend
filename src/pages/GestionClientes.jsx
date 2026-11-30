@@ -263,29 +263,119 @@ function GestionClientes() {
     }
 
     return (
-        <div className="dashboard-layout">
-            <aside className="sidebar offcanvas">
-                <div className="sidebar-logo">
+        <div className="dashboard-layout d-flex flex-column min-vh-100">
+            {/* Estilos integrados para convertir el menú lateral en barra superior */}
+            <style>{`
+                .navbar-superior-taller {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    flex-wrap: wrap;
+                    gap: 1rem;
+                    padding: 0.85rem 1.75rem;
+                    background: rgba(10, 88, 119, 0.95);
+                    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                    position: sticky;
+                    top: 0;
+                    z-index: 1000;
+                }
+
+                .navbar-superior-logo {
+                    display: flex;
+                    align-items: center;
+                    gap: 0.85rem;
+                }
+
+                .navbar-superior-logo img {
+                    height: 44px;
+                    width: auto;
+                    object-fit: contain;
+                }
+
+                .navbar-superior-logo h2 {
+                    margin: 0;
+                    font-size: 1.2rem;
+                    font-weight: 700;
+                    color: #ffffff;
+                }
+
+                .navbar-superior-logo p {
+                    margin: 0;
+                    font-size: 0.8rem;
+                    color: #9ca3af;
+                }
+
+                .navbar-superior-menu {
+                    display: flex;
+                    align-items: center;
+                    gap: 1rem;
+                    flex-wrap: wrap;
+                }
+
+                .navbar-superior-menu a {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 0.5rem;
+                    padding: 0.5rem 1rem;
+                    border-radius: 6px;
+                    text-decoration: none;
+                    color: #e5e7eb;
+                    font-weight: 500;
+                    transition: background 0.2s ease;
+                }
+
+                .navbar-superior-menu a.active,
+                .navbar-superior-menu a:hover {
+                    background: rgba(255, 255, 255, 0.1);
+                    color: #ffffff;
+                }
+
+                .navbar-superior-menu .btn-cerrar-sesion {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 0.5rem;
+                    padding: 0.5rem 1rem;
+                    margin: 0;
+                    width: auto;
+                }
+
+                .dashboard-main-full {
+                    width: 100%;
+                    margin-left: 0 !important;
+                    flex: 1;
+                }
+            `}</style>
+
+            {/* BARRA SUPERIOR (Reemplaza el sidebar lateral) */}
+            <header className="navbar-superior-taller">
+                <div className="navbar-superior-logo">
                     <img src={logoImg} alt="Logo Taller" />
-                    <div className="sidebar-brand-text">
+                    <div>
                         <h2>Taller De Betancourt</h2>
                         <p>Gestión de Clientes</p>
                     </div>
                 </div>
-                <nav className="sidebar-menu">
+
+                <nav className="navbar-superior-menu">
                     <a href="#gestion-clientes" className="active">
                         <i className="fa-regular fa-user"></i>
-                        <span>Gestion Clientes</span>
+                        <span>Gestión Clientes</span>
                     </a>
-                    <button type="button" className="btn-cerrar-sesion" onClick={logout} title="Cerrar Sesión">
+                    <button
+                        type="button"
+                        className="btn-cerrar-sesion"
+                        onClick={logout}
+                        title="Cerrar Sesión"
+                    >
                         <i className="fa-solid fa-right-from-bracket"></i>
                         <span>Cerrar Sesión</span>
                     </button>
                 </nav>
-            </aside>
+            </header>
 
-            <main className="dashboard-main">
-                <header className="topbar">
+            {/* CONTENIDO PRINCIPAL A ANCHO COMPLETO */}
+            <main className="dashboard-main dashboard-main-full">
+                <div className="topbar">
                     <div>
                         <p>Bienvenido</p>
                     </div>
@@ -293,7 +383,7 @@ function GestionClientes() {
                         <i className="fa-regular fa-user"></i>
                         <span>Gestión de Clientes</span>
                     </div>
-                </header>
+                </div>
 
                 <div className="contenedor-principal">
                     <div className="header mb-4 d-flex justify-content-between align-items-center">
