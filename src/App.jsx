@@ -1,37 +1,110 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import Swal from 'sweetalert2';
-import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 
 import InicioJefe from './pages/InicioJefe.jsx';
 import Pedidos from './pages/Pedidos.jsx';
 import Proveedores from './pages/Proveedores.jsx';
-import Inventario from './pages/inventario.jsx';
+import Inventario from './pages/Inventario.jsx';
 import GestionClientes from './pages/GestionClientes.jsx';
 import Pro_Facturas from './pages/Pro_Facturas.jsx';
 import Pro_Calificacion from './pages/Pro_Calificacion.jsx';
 import ProteccionPaginas from './components/RutasProtegidas.jsx';
 
-import logo from './assets/logo.png';
-import imagenTaller from './assets/img3.png';
 import './App.css';
 
 const LOGIN_URL = 'http://localhost:8080/api/auth/login';
 
-// Ruta de inicio según los 4 roles exactos del ENUM en MySQL
+// Ruta de inicio según el rol que devuelve el backend
 const RUTA_POR_ROL = {
   SUPER_ADMIN: '/Inicio',
-  ADMIN: '/Inventario',
-  MECANICO: '/GestionClientes',
-  CLIENTE: '/',
+  admin: '/Inicio',
+  ADMINISTRATIVO: '/Inventario',
+  AUXILIAR: '/GestionClientes',
 };
+
+const SLIDES = [
+  { src: '/src/assets/img1.png', alt: 'Instalaciones 1' },
+  { src: '/src/assets/img2.png', alt: 'Equipo de trabajo 2' },
+  { src: '/src/assets/img3.png', alt: 'Atención al cliente 3' },
+];
+
+const SERVICIOS = [
+  {
+    icono: <i className="fa-sharp-duotone fa-solid fa-motorcycle"></i>,
+    titulo: 'Mantenimiento General',
+    descripcion: 'Revisión preventiva, cambio de aceite, filtros y puesta a punto completa.',
+  },
+  {
+    icono: <i className="fa-sharp-duotone fa-solid fa-laptop-code"></i>,
+    titulo: 'Diagnóstico por Escáner',
+    descripcion: 'Detección rápida y precisa de fallas electrónicas y sensores del motor.',
+  },
+  {
+    icono: <i className="fa-sharp-duotone fa-solid fa-truck-medical"></i>,
+    titulo: 'Neumaticos',
+    descripcion: 'Ofrecen asesoramiento según el uso del vehículo, como turismo, SUV, industrial, y cuentan con un buen catálogo de neumáticos.',
+  },
+  {
+    icono: <i className="fa-sharp-duotone fa-solid fa-car-burst"></i>,
+    titulo: 'Sistema de frenos',
+    descripcion: 'Cambio de pastillas, bandas, discos, campanas, rectificación y purga del líquido de frenos.',
+  },
+  {
+    icono: <i className="fa-sharp-duotone fa-solid fa-temperature-three-quarters"></i>,
+    titulo: 'Sistema de refrigeración',
+    descripcion: 'Mantenimiento o cambio de radiador, bomba de agua, termostato y motoventilador.',
+  },
+  {
+    icono: <i className="fa-sharp-duotone fa-solid fa-oil-can"></i>,
+    titulo: 'Cambio de aceite y filtros',
+    descripcion: 'Sustitución de aceite de motor, filtro de aceite, filtro de aire, filtro de combustible y filtro de cabina.',
+  },
+];
 
 function Landing() {
   const navigate = useNavigate();
+
+  // --- Estados del Login (Backend intacto) ---
   const [mensaje, setMensaje] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
+  // --- Estados de la interfaz Taller Chaparro ---
+  const [indiceActual, setIndiceActual] = useState(0);
+  const [menuAbierto, setMenuAbierto] = useState(false);
+  const [panelActivo, setPanelActivo] = useState(null);
+  const dropdownRef = useRef(null);
+
+  // Avance automático del carrusel cada 4 segundos
+  useEffect(() => {
+    const intervalo = setInterval(() => {
+      setIndiceActual((prev) => (prev + 1) % SLIDES.length);
+    }, 4000);
+    return () => clearInterval(intervalo);
+  }, []);
+
+  // Cerrar el menú desplegable al hacer clic fuera
+  useEffect(() => {
+    const manejarClicFuera = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setMenuAbierto(false);
+      }
+    };
+    window.addEventListener('click', manejarClicFuera);
+    return () => window.removeEventListener('click', manejarClicFuera);
+  }, []);
+
+  const moverCarrusel = (direccion) => {
+    setIndiceActual((prev) => (prev + direccion + SLIDES.length) % SLIDES.length);
+  };
+
+  const togglePanel = (panel) => {
+    setPanelActivo((prev) => (prev === panel ? null : panel));
+  };
+
+  // --- Lógica de autenticación (sin cambios) ---
   async function login(e) {
     e.preventDefault();
     setMensaje('');
@@ -74,39 +147,145 @@ function Landing() {
 
   return (
     <>
-      <header className="header-principal navbar navbar-expand-lg">
-        <div className="container-fluid container-header">
-          <div className="logo-marca-wrapper d-flex align-items-center">
-            <img src={logo} alt="Logo Taller" className="logo-header me-2" />
-            <h1 className="marca m-0">TALLER DE BETANCOURT</h1>
-          </div>
+      {/* Reglas responsivas integradas para adaptar el diseño a celular, tablet y escritorio */}
+      <style>{`
+        .servicios-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+          gap: 1.5rem;
+          width: 100%;
+          box-sizing: border-box;
+        }
 
-          <button
-            className="navbar-toggler custom-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#navbarNav"
-            aria-controls="navbarNav"
-            aria-expanded="false"
-            aria-label="Toggle navigation"
+        .servicio-icono {
+          font-size: 2.3rem;
+          margin-bottom: 0.75rem;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .carousel-container,
+        .slide img {
+          width: 100%;
+          max-width: 100%;
+        }
+
+        @media (max-width: 768px) {
+          .navbar-chaparro {
+            flex-direction: column;
+            gap: 0.75rem;
+            padding: 0.9rem 1rem;
+            text-align: center;
+          }
+
+          .navbar-title {
+            justify-content: center;
+          }
+
+          .navbar-title h1 {
+            font-size: 1.35rem;
+          }
+
+          .navbar-right {
+            width: 100%;
+            justify-content: space-between;
+          }
+
+          .visitanos-botones {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0.65rem;
+            padding: 0 1rem;
+          }
+
+          .visitanos-btn {
+            width: 100%;
+          }
+
+          .panel-desplegable {
+            width: 92%;
+            margin: 1rem auto;
+            padding: 1rem;
+          }
+
+          .servicios-seccion {
+            padding: 1.5rem 1rem;
+          }
+
+          .seccion-titulo {
+            padding: 1.5rem 1rem;
+          }
+
+          .seccion-titulo h1 {
+            font-size: 1.4rem;
+          }
+
+          .seccion-titulo h3 {
+            font-size: 1rem;
+            line-height: 1.5;
+          }
+        }
+
+        @media (max-width: 480px) {
+          .servicios-grid {
+            grid-template-columns: 1fr;
+          }
+
+          .slide img {
+            height: 220px;
+            object-fit: cover;
+          }
+
+          .lista-horarios li {
+            flex-direction: column;
+            gap: 0.25rem;
+            text-align: center;
+          }
+        }
+      `}</style>
+
+      <header className="navbar-chaparro">
+        {/* 1. Apartado para el logo y el título */}
+        <div className="navbar-title">
+          <img src="/image/logo.png" alt="Logo Taller Chaparro" className="navbar-logo" />
+          <h1>Taller Chaparro</h1>
+        </div>
+
+        {/* 2. Apartado para el nombre y el menú desplegable */}
+        <div className="navbar-right">
+          <span className="user-name">Hola, Usuario</span>
+
+          <div
+            className={`dropdown-chaparro ${menuAbierto ? 'active' : ''}`}
+            ref={dropdownRef}
           >
-            <span className="navbar-toggler-icon"></span>
-          </button>
-
-          <nav className="collapse navbar-collapse navegar" id="navbarNav">
-            <ul className="navbar-nav ms-auto align-items-center">
-              <li className="nav-item"><a className="nav-link" href="#Nosotros">Sobre Nosotros</a></li>
-              <li className="nav-item"><a className="nav-link" href="#donde">Encuéntranos</a></li>
-              <li className="nav-item">
-                <button className="btn btn-login-nav" data-bs-toggle="modal" data-bs-target="#loginModal">
-                  Login
-                </button>
-              </li>
-            </ul>
-          </nav>
+            <button
+              type="button"
+              className="dropdown-btn"
+              onClick={() => setMenuAbierto((prev) => !prev)}
+            >
+              Opciones ▼
+            </button>
+            <div className="dropdown-content">
+              {/* Abre directamente el modal conectado al backend */}
+              <button
+                type="button"
+                data-bs-toggle="modal"
+                data-bs-target="#loginModal"
+                onClick={() => setMenuAbierto(false)}
+              >
+                Iniciar sesión
+              </button>
+              <a href="#Crearcita" onClick={() => setMenuAbierto(false)}>
+                Crear Cita
+              </a>
+            </div>
+          </div>
         </div>
       </header>
 
+      {/* MODAL DE LOGIN (Conectado al backend) */}
       <div className="modal fade" id="loginModal" tabIndex="-1">
         <div className="modal-dialog modal-dialog-centered">
           <div className="modal-content modal-login">
@@ -143,7 +322,7 @@ function Landing() {
                     onChange={(e) => setPassword(e.target.value)}
                   />
                 </div>
-                <button type="submit" className="btn btn-login btn-ingresar w-100">Ingresar</button>
+                <button type="submit" className="btn btn-ingresar w-100">Ingresar</button>
 
                 <div className="d-flex justify-content-between mt-3">
                   <a href="#" className="link-login">¿Olvidaste tu contraseña?</a>
@@ -155,53 +334,170 @@ function Landing() {
         </div>
       </div>
 
-      <section className="banner-taller text-center d-flex flex-column justify-content-center align-items-center">
-        <img src={imagenTaller} alt="Taller mecánico" className="carro-animado" />
-        <h1>Potencia y Rendimiento</h1>
-        <p>Tu vehículo en manos de verdaderos profesionales</p>
-      </section>
-
-      <main className="container my-5 contenido-principal">
-        <section
-          className="seccion-contenedor p-4 mb-5 text-center"
-          id="Nosotros"
-          style={{ background: 'rgba(24, 24, 31, 0.6)', borderRadius: '8px' }}
-        >
-          <h2>¿Quiénes somos?</h2>
-          <p
-            className="mx-auto mt-3 text-secondary"
-            style={{ maxWidth: '800px', fontFamily: "'Lato', sans-serif", lineHeight: '1.6' }}
+      <main className="contenido">
+        {/* CARRUSEL DE 3 FOTOS */}
+        <div className="carousel-container">
+          <div
+            className="carousel-slides"
+            style={{ transform: `translateX(-${indiceActual * 100}%)` }}
           >
-            Somos un taller automotriz comprometido con la excelencia mecánica. Contamos con tecnología de
-            vanguardia y un equipo de técnicos altamente calificados para ofrecerte soluciones confiables y seguras.
-          </p>
+            {SLIDES.map((slide, index) => (
+              <div className="slide" key={index}>
+                <img src={slide.src} alt={slide.alt} />
+              </div>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            className="prev-btn"
+            onClick={() => moverCarrusel(-1)}
+          >
+            &#10094;
+          </button>
+          <button
+            type="button"
+            className="next-btn"
+            onClick={() => moverCarrusel(1)}
+          >
+            &#10095;
+          </button>
+
+          <div className="dots-container">
+            {SLIDES.map((_, index) => (
+              <span
+                key={index}
+                className={`dot ${index === indiceActual ? 'active' : ''}`}
+                onClick={() => setIndiceActual(index)}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* MENSAJE LLAMATIVO DEBAJO DEL CARRUSEL */}
+        <section className="visitanos-banner">
+          <h2>¡Visítanos!</h2>
+          <p>Descubre todo lo que tenemos preparado para ti. Te esperamos con la mejor atención.</p>
+
+          <div className="visitanos-botones">
+            <button
+              type="button"
+              className={`visitanos-btn ${panelActivo === 'ubicacion' ? 'activo' : ''}`}
+              onClick={() => togglePanel('ubicacion')}
+            >
+              <i className="fa-sharp-duotone fa-solid fa-location-dot"></i> Ver Ubicación ▼
+            </button>
+            <button
+              type="button"
+              className={`visitanos-btn ${panelActivo === 'horarios' ? 'activo' : ''}`}
+              onClick={() => togglePanel('horarios')}
+            >
+              <i className="fa-sharp-duotone fa-solid fa-clock"></i> Ver Horarios ▼
+            </button>
+          </div>
+
+          {panelActivo === 'ubicacion' && (
+            <div className="panel-desplegable abierto">
+              <div className="panel-header">
+                <h3>Nuestra Ubicación</h3>
+                <button
+                  type="button"
+                  className="cerrar-panel"
+                  onClick={() => setPanelActivo(null)}
+                >
+                  &times;
+                </button>
+              </div>
+              <p>
+                <strong>Dirección:</strong> Calle Principal #12-34, Barrio Centro (Edita aquí tu dirección exacta).
+              </p>
+              <p>
+                <strong>Referencia:</strong> Frente al parque principal, local azul.
+              </p>
+              <div className="mapa-contenedor">
+                <iframe
+                  title="Mapa Taller Chaparro"
+                  src="https://www.openstreetmap.org/export/embed.html?bbox=-74.225%2C4.575%2C-74.210%2C4.585&layer=mapnik"
+                  width="100%"
+                  height="220"
+                  style={{ border: 0 }}
+                  loading="lazy"
+                />
+              </div>
+            </div>
+          )}
+
+          {panelActivo === 'horarios' && (
+            <div className="panel-desplegable abierto">
+              <div className="panel-header">
+                <h3>Horarios de Atención</h3>
+                <button
+                  type="button"
+                  className="cerrar-panel"
+                  onClick={() => setPanelActivo(null)}
+                >
+                  &times;
+                </button>
+              </div>
+              <ul className="lista-horarios">
+                <li>
+                  <strong>Lunes a Viernes:</strong> <span>8:00 AM - 6:00 PM</span>
+                </li>
+                <li>
+                  <strong>Sábados:</strong> <span>8:00 AM - 2:00 PM</span>
+                </li>
+                <li>
+                  <strong>Domingos y Festivos:</strong>{' '}
+                  <span style={{ color: '#d9534f', fontWeight: 600 }}>Cerrado</span>
+                </li>
+              </ul>
+            </div>
+          )}
         </section>
 
-        <section
-          className="seccion-contenedor p-4 mb-5 text-center"
-          id="donde"
-          style={{ background: 'rgba(24, 24, 31, 0.6)', borderRadius: '8px' }}
-        >
-          <h2 className="mb-4">Encuéntranos</h2>
-          <div
-            className="ratio ratio-21x9 mx-auto"
-            style={{ maxWidth: '1000px', borderRadius: '8px', overflow: 'hidden' }}
-          >
-            <iframe
-              title="Ubicación del taller"
-              src="https://www.google.com/maps?q=4.60001,-74.093416&output=embed"
-              style={{ border: '0' }}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            ></iframe>
+        {/* SECCIÓN DE CUADRADITOS CON LOS SERVICIOS DEL TALLER */}
+        <section className="servicios-seccion">
+          <h2 className="servicios-titulo">Nuestros Servicios</h2>
+          <p className="servicios-subtitulo">
+            Soluciones profesionales y garantizadas para tu vehículo
+          </p>
+
+          <div className="servicios-grid">
+            {SERVICIOS.map((servicio, index) => (
+              <div className="servicio-card" key={index}>
+                <div className="servicio-icono">{servicio.icono}</div>
+                <h3>{servicio.titulo}</h3>
+                <p>{servicio.descripcion}</p>
+              </div>
+            ))}
           </div>
         </section>
+
+        <div className="seccion-titulo">
+          <h1>Revisión técnico-mecánica, peritaje y trámites vehiculares en Colombia</h1>
+          <h3>
+            Revisión técnico-mecánica y de emisiones contaminantes, peritaje vehicular
+            para comprar o vender un usado, trámites vehiculares como traspasos y
+            levantamientos de prenda, y vendemos CertiMás, el historial del vehículo consultado
+            con la placa. Agenda en línea, elige la sede y paga sin hacer filas.
+          </h3>
+        </div>
       </main>
+
+      <footer className="footer">
+        <p>&copy; 2024 Taller Chaparro. Todos los derechos reservados.</p>
+      </footer>
     </>
   );
 }
 
 function App() {
+  const location = useLocation();
+
+  useEffect(() => {
+    console.log('RUTA:', location.pathname);
+  }, [location]);
+
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
@@ -209,7 +505,7 @@ function App() {
       <Route
         path="/Inicio"
         element={
-          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN']}>
+          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN', 'admin']}>
             <InicioJefe />
           </ProteccionPaginas>
         }
@@ -217,7 +513,7 @@ function App() {
       <Route
         path="/Pedidos"
         element={
-          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN']}>
+          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN', 'admin']}>
             <Pedidos />
           </ProteccionPaginas>
         }
@@ -225,7 +521,7 @@ function App() {
       <Route
         path="/ProveedoresGestion"
         element={
-          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN']}>
+          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN', 'admin']}>
             <Proveedores />
           </ProteccionPaginas>
         }
@@ -233,7 +529,7 @@ function App() {
       <Route
         path="/Facturas"
         element={
-          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN']}>
+          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN', 'admin']}>
             <Pro_Facturas />
           </ProteccionPaginas>
         }
@@ -241,7 +537,7 @@ function App() {
       <Route
         path="/Calificacion"
         element={
-          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN']}>
+          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN', 'admin']}>
             <Pro_Calificacion />
           </ProteccionPaginas>
         }
@@ -249,7 +545,7 @@ function App() {
       <Route
         path="/Calificaciones"
         element={
-          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN']}>
+          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN', 'admin']}>
             <Pro_Calificacion />
           </ProteccionPaginas>
         }
@@ -257,7 +553,7 @@ function App() {
       <Route
         path="/Pro_Calificacion"
         element={
-          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN']}>
+          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN', 'admin']}>
             <Pro_Calificacion />
           </ProteccionPaginas>
         }
@@ -265,7 +561,7 @@ function App() {
       <Route
         path="/Inventario"
         element={
-          <ProteccionPaginas rolesPermitidos={['ADMIN']}>
+          <ProteccionPaginas rolesPermitidos={['ADMINISTRATIVO']}>
             <Inventario />
           </ProteccionPaginas>
         }
@@ -273,7 +569,7 @@ function App() {
       <Route
         path="/GestionClientes"
         element={
-          <ProteccionPaginas rolesPermitidos={['MECANICO']}>
+          <ProteccionPaginas rolesPermitidos={['AUXILIAR']}>
             <GestionClientes />
           </ProteccionPaginas>
         }
