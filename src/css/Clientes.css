@@ -1,9 +1,11 @@
 :root {
-    --oscuro-fondo: #0f0f12;
-    --morado-principal: #5f1ed7;
-    --morado-clarito: #6f42c1;
-    --blanco-suave: #f1f1f4;
-    --gris-texto: #a3a3b8;
+    --azul-oscuro: #235f81;
+    --azul-claro: #3c9ec4;
+    --fondo-general: #f4f4f9;
+    --blanco-tarjeta: #ffffff;
+    --texto-oscuro: #333333;
+    --texto-gris: #555555;
+    --borde-suave: #d0e4ee;
 }
 
 * {
@@ -13,9 +15,9 @@
 }
 
 body {
-    font-family: sans-serif;
-    background-color: var(--oscuro-fondo);
-    color: var(--gris-texto);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--fondo-general);
+    color: var(--texto-oscuro);
     overflow-y: auto !important;
     overflow-x: hidden !important;
 }
@@ -28,8 +30,8 @@ body {
 
 .sidebar.offcanvas {
     width: 65px;
-    background-color: #14141a;
-    border-right: 1px solid rgba(0, 0, 0, .08);
+    background: linear-gradient(180deg, #235f81 0%, #3c9ec4 100%);
+    border-right: 1px solid var(--borde-suave);
     padding: 30px 0px;
     overflow: hidden;
     position: fixed;
@@ -60,10 +62,14 @@ body {
 
 .sidebar-logo img {
     width: 65px;
+    background-color: #ffffff;
+    padding: 4px;
+    border-radius: 10px;
+    object-fit: contain;
 }
 
 .sidebar-logo h2 {
-    color: var(--gris-texto);
+    color: #ffffff;
     font-size: 24px;
     font-weight: 700;
     margin-top: 10px;
@@ -73,7 +79,7 @@ body {
 }
 
 .sidebar-logo p {
-    color: var(--blanco-suave);
+    color: rgba(255, 255, 255, 0.9);
     font-size: 13px;
     transition: opacity 0.2s ease-in-out;
 }
@@ -86,7 +92,7 @@ body {
 
 .sidebar-menu a {
     text-decoration: none;
-    color: var(--blanco-suave);
+    color: #ffffff;
     padding: 12px 14px !important;
     border-radius: 15px;
     display: flex;
@@ -94,7 +100,7 @@ body {
     gap: 10px !important;
     font-size: 14px !important;
     font-weight: 700;
-    transition: .3s;
+    transition: 0.3s;
     white-space: nowrap;
 }
 
@@ -107,8 +113,8 @@ body {
 
 .sidebar-menu a:hover,
 .sidebar-menu a.active {
-    background-color: #7e4add;
-    color: var(--oscuro-fondo);
+    background-color: #ffffff;
+    color: var(--azul-oscuro);
 }
 
 .dashboard-main {
@@ -119,36 +125,36 @@ body {
     width: 100%;
 }
 
-.sidebar.offcanvas:hover~.dashboard-main {
+.sidebar.offcanvas:hover ~ .dashboard-main {
     padding-left: 340px;
 }
 
 .topbar {
-    background-color: #14141a;
-    border-radius: 24px;
-    padding: 24px 30px;
+    background: linear-gradient(135deg, #235f81 0%, #3c9ec4 100%);
+    border-radius: 16px;
+    padding: 20px 30px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 30px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, .06);
-    border-top: 2px solid var(--morado-clarito);
+    box-shadow: 0 6px 18px rgba(35, 95, 129, 0.2);
 }
 
 .topbar p {
     margin: 0;
-    color: var(--blanco-suave);
+    color: #ffffff;
+    font-weight: 600;
 }
 
 .inventario-info {
-    color: var(--blanco-suave);
-    font-size: 24px;
+    color: #ffffff;
+    font-size: 22px;
 }
 
 .inventario-info span {
-    color: var(--blanco-suave);
+    color: #ffffff;
     font-weight: 700;
-    font-size: 20px;
+    font-size: 19px;
     margin-left: 10px;
 }
 
@@ -168,7 +174,44 @@ body {
 .header h2 {
     font-size: 28px;
     margin-bottom: 5px;
-    color: #f1f1f4;
+    color: var(--azul-oscuro);
+    font-weight: 700;
+}
+
+.panel.tabla {
+    background: #ffffff;
+    border: 1px solid var(--borde-suave);
+    border-top: 5px solid var(--azul-claro);
+    border-radius: 14px;
+    padding: 25px;
+    box-shadow: 0 6px 18px rgba(35, 95, 129, 0.1);
+}
+
+.cabecera-tabla h2 {
+    color: var(--azul-oscuro);
+    font-size: 22px;
+    font-weight: 700;
+}
+
+/* Anula table-dark de Bootstrap para usar tabla clara */
+.table-dark {
+    --bs-table-bg: #ffffff !important;
+    --bs-table-color: #333333 !important;
+    --bs-table-hover-bg: #eaf6fa !important;
+    --bs-table-hover-color: #235f81 !important;
+}
+
+.table-dark thead th {
+    background-color: var(--azul-oscuro) !important;
+    color: #ffffff !important;
+}
+
+.table-dark td {
+    border-bottom: 1px solid #e6eff4 !important;
+}
+
+.table-dark .text-white-50 {
+    color: #555555 !important;
 }
 
 .carro {
@@ -178,16 +221,16 @@ body {
 }
 
 .btn-taller {
-    background-color: var(--morado-principal);
-    color: var(--blanco-suave);
+    background: linear-gradient(135deg, #235f81 0%, #3c9ec4 100%);
+    color: #ffffff;
     border: none;
-    font-weight: bold;
-    transition: background-color 0.3s ease;
+    font-weight: 600;
+    transition: opacity 0.3s ease;
 }
 
 .btn-taller:hover {
-    background-color: var(--morado-clarito);
-    color: #fff;
+    opacity: 0.92;
+    color: #ffffff;
 }
 
 .modal-lg-custom {
@@ -195,33 +238,44 @@ body {
 }
 
 .seccion-titulo-modal {
-    border-bottom: 1px solid #444;
-    padding-bottom: 5px;
+    border-bottom: 2px solid #eaf6fa;
+    padding-bottom: 6px;
     margin-bottom: 15px;
-    color: #bfa0ff;
+    color: var(--azul-oscuro);
     font-size: 1.1rem;
     font-weight: bold;
 }
 
+.modal-body label.text-white-50 {
+    color: var(--azul-oscuro) !important;
+    font-weight: 600;
+}
+
 .modal-body input,
 .modal-body select {
-    background-color: #1a1a1a !important;
-    border: 1px solid #333 !important;
-    color: #fff !important;
+    background-color: #ffffff !important;
+    border: 1px solid #bcd6e4 !important;
+    color: #333333 !important;
 }
 
 .modal-body input:focus,
 .modal-body select:focus {
-    background-color: #222 !important;
-    border-color: #bfa0ff !important;
-    color: #fff !important;
-    box-shadow: 0 0 0 0.25rem rgba(191, 160, 255, 0.25) !important;
+    background-color: #ffffff !important;
+    border-color: var(--azul-claro) !important;
+    color: #333333 !important;
+    box-shadow: 0 0 0 0.25rem rgba(60, 158, 196, 0.25) !important;
 }
 
 .modal-content {
-    background-color: #121212 !important;
-    color: #fff !important;
-    border: 1px solid #333 !important;
+    background-color: #ffffff !important;
+    color: #333333 !important;
+    border: none !important;
+    border-radius: 14px !important;
+}
+
+.modal-header {
+    background: linear-gradient(135deg, #235f81 0%, #3c9ec4 100%);
+    color: #ffffff;
 }
 
 .btn-close {
@@ -229,17 +283,12 @@ body {
 }
 
 .correo-tabla {
-    color: #bfa0ff !important;
+    color: var(--azul-oscuro) !important;
 }
 
 @keyframes moverAuto {
-    0% {
-        transform: translateX(0);
-    }
-
-    100% {
-        transform: translateX(-40px);
-    }
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-40px); }
 }
 
 @media screen and (max-width: 992px) {
@@ -257,15 +306,15 @@ body {
         padding-left: 25px;
     }
 
-    .sidebar.offcanvas:hover~.dashboard-main {
+    .sidebar.offcanvas:hover ~ .dashboard-main {
         padding-left: 25px;
     }
 }
 
 .dashboard-layout .sidebar.offcanvas {
     width: 75px !important;
-    background-color: #14141a !important;
-    border-right: 1px solid rgba(0, 0, 0, .08);
+    background: linear-gradient(180deg, #235f81 0%, #3c9ec4 100%) !important;
+    border-right: 1px solid var(--borde-suave);
     padding: 25px 12px !important;
     overflow: hidden !important;
     position: fixed !important;
@@ -285,10 +334,10 @@ body {
     margin-top: 8px;
     width: 100%;
     padding: 11px 14px !important;
-    border: 1px solid rgba(191, 160, 255, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.4);
     border-radius: 15px;
-    background-color: rgba(95, 30, 215, 0.22);
-    color: var(--blanco-suave);
+    background-color: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
     font-size: 14px !important;
     font-weight: 700;
     display: flex;
@@ -297,7 +346,7 @@ body {
     gap: 10px;
     cursor: pointer;
     white-space: nowrap;
-    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 .sidebar-menu .btn-cerrar-sesion i {
@@ -308,6 +357,7 @@ body {
 .sidebar-menu .btn-cerrar-sesion span {
     transition: opacity 0.2s ease;
 }
+
 .dashboard-layout .sidebar.offcanvas .sidebar-menu a,
 .dashboard-layout .sidebar.offcanvas .sidebar-menu a span,
 .dashboard-layout .sidebar.offcanvas .sidebar-menu .btn-cerrar-sesion,
@@ -329,9 +379,8 @@ body {
 }
 
 .sidebar-menu .btn-cerrar-sesion:hover {
-    background-color: var(--morado-principal);
-    border-color: #bfa0ff;
-    color: #ffffff;
+    background-color: #ffffff;
+    color: var(--azul-oscuro);
 }
 
 .swal2-popup .swal2-icon.swal2-custom-icon {

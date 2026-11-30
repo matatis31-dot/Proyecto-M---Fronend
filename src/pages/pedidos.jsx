@@ -2,7 +2,7 @@ import { useState } from 'react';
 import axios from 'axios';
 import Swal from 'sweetalert2';
 import NavbarJefe from '../components/NavbarJefe';
-import '../css/Pedidos.css';
+import '../css/pedidos.css';
 
 
 function Pedidos() {

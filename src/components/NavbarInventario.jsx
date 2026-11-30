@@ -12,11 +12,11 @@ function NavbarInventario({ setVistaActual }) {
 
   return (
     <aside className="sidebar offcanvas offcanvas-start show" tabIndex="-1" id="sidebarMenu">
-      <div className="sidebar-logo">
-        <img src={logo} alt="Logo Taller De Betancourt" />
-        <h2>Taller De Betancourt</h2>
-        <p>Gestión De Inventarios</p>
-      </div>
+<div className="sidebar-logo">
+  <img src={logo} alt="Logo Taller Chaparro" />
+  <h2>Taller Chaparro</h2>
+  <p>Gestión De Inventarios</p>
+</div>
       <nav className="sidebar-menu">
         <button
           onClick={() => setVistaActual && setVistaActual('Inventario')}

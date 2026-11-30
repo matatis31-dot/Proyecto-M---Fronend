@@ -14,8 +14,13 @@ function NavbarJefe() {
     <header className="header-principal navbar navbar-expand-lg">
       <div className="container-fluid container-header">
         <div className="logo-marca-wrapper d-flex align-items-center">
-          <img src={logo} alt="Logo Taller" className="logo-header me-2" />
-          <h1 className="marca m-0">TALLER DE BETANCOURT</h1>
+          <img
+            src={logo}
+            alt="Logo Taller Chaparro"
+            className="logo-header me-2"
+            style={{ width: '68px', height: '45px', objectFit: 'contain' }}
+          />
+          <h1 className="marca m-0">TALLER CHAPARRO</h1>
         </div>
 
         <button

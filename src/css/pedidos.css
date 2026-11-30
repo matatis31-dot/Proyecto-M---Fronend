@@ -1,14 +1,16 @@
 :root {
-    --oscuro-fondo: #0f0f12;
-    --morado-principal: #5f1ed7;
-    --morado-clarito: #6f42c1;
-    --blanco-suave: #f1f1f4;
-    --gris-texto: #a3a3b8;
+    --azul-oscuro: #235f81;
+    --azul-claro: #3c9ec4;
+    --fondo-general: #f4f4f9;
+    --blanco-tarjeta: #ffffff;
+    --texto-oscuro: #333333;
+    --texto-gris: #555555;
+    --borde-suave: #d0e4ee;
 }
 
 body {
-    background-color: #0b0713 !important;
-    color: #ffffff !important;
+    background-color: var(--fondo-general) !important;
+    color: var(--texto-oscuro) !important;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
@@ -16,7 +18,7 @@ body {
     background-color: transparent !important;
     padding: 20px 0;
     margin-bottom: 40px;
-    border-bottom: 1px solid rgba(111, 54, 255, 0.2);
+    border-bottom: 1px solid var(--borde-suave);
 }
 
 .dashboard-layout {
@@ -26,8 +28,8 @@ body {
 
 .dashboard-main {
     flex-grow: 1;
-    padding-left: 25px;
-    transition: padding 0.35s ease-in-out;
+    padding-left: 100px;
+    transition: padding-left 0.3s ease-in-out;
     width: 100%;
 }
 
@@ -37,8 +39,8 @@ body {
 
 .sidebar.offcanvas {
     width: 65px;
-    background-color: #14141a;
-    border-right: 1px solid rgba(0, 0, 0, .08);
+    background: linear-gradient(180deg, #235f81 0%, #3c9ec4 100%);
+    border-right: 1px solid rgba(35, 95, 129, 0.15);
     padding: 30px 0px;
     overflow: hidden;
     position: fixed;
@@ -48,8 +50,7 @@ body {
     z-index: 1000;
     transform: none !important;
     visibility: visible !important;
-    transition: transform 0.35s ease-in-out !important;
-
+    transition: width 0.35s ease-in-out, padding 0.35s ease-in-out !important;
 }
 
 .offcanvas-backdrop {
@@ -75,27 +76,28 @@ body {
 
 .sidebar-logo img {
     width: 65px;
+    background-color: #ffffff;
+    padding: 4px;
+    border-radius: 10px;
+    object-fit: contain;
 }
 
 .sidebar-logo h2 {
-    color: var(--gris-texto);
-    font-size: 38px;
+    color: #ffffff;
+    font-size: 28px;
     font-weight: 700;
     margin-top: 10px;
     margin-bottom: 5px;
     transition: opacity 0.2s ease-in-out;
-
 }
 
 .sidebar-logo p {
-    color: var(--blanco-suave);
-    font-size: 16px;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 15px;
     transition: opacity 0.2s ease-in-out;
 }
 
-
 .sidebar-menu {
-
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -103,14 +105,14 @@ body {
 
 .sidebar-menu a {
     text-decoration: none;
-    color: var(--blanco-suave);
+    color: #ffffff;
     padding: 14px 28px;
     border-radius: 15px;
     display: flex;
     align-items: center;
     gap: 12px;
     font-weight: 700;
-    transition: .3s;
+    transition: 0.3s;
     white-space: nowrap;
 }
 
@@ -121,117 +123,125 @@ body {
 }
 
 .sidebar-menu a:hover {
-    background-color: #7e4add;
-    color: var(--oscuro-fondo);
+    background-color: #ffffff;
+    color: var(--azul-oscuro);
 }
 
 .card-resumen i {
     font-size: 2rem;
-    color: var(--gris-texto);
-}
-
-.dashboard-main {
-    flex-grow: 1;
-    padding-left: 100px;
-    transition: padding-left 0.3s ease-in-out;
-    width: 100%;
+    color: var(--azul-claro);
 }
 
 .topbar {
-    background-color: #14141a;
-    border-radius: 24px;
-    padding: 24px 30px;
+    background: linear-gradient(135deg, #235f81 0%, #3c9ec4 100%);
+    border-radius: 16px;
+    padding: 20px 30px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 30px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, .06);
-    border-top: 2px solid var(--morado-clarito);
+    box-shadow: 0 6px 18px rgba(35, 95, 129, 0.2);
 }
 
 .topbar p {
     margin: 0;
-    color: var(--blanco-suave);
+    color: #ffffff;
+    font-weight: 600;
 }
 
 .formulario {
-    background-color: #140f23 !important;
-    border: 1px solid rgba(111, 54, 255, 0.15) !important;
-    border-radius: 8px;
+    background: linear-gradient(145deg, #ffffff 0%, #edf7fb 100%) !important;
+    border: 1px solid #c9dce7 !important;
+    border-top: 5px solid var(--azul-oscuro) !important;
+    border-radius: 16px;
     padding: 40px;
     max-width: 700px;
     margin: 0 auto 50px auto;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 10px 28px rgba(35, 95, 129, 0.14);
 }
 
 .formulario .rol,
 .formulario .proveedor,
 .formulario .importancia,
 .formulario .pagom {
-    margin-bottom: 35px !important;
+    margin-bottom: 30px !important;
     display: block;
 }
 
 .formulario .input-group {
-    margin-bottom: 35px !important;
+    margin-bottom: 30px !important;
 }
 
-.form-control,
-.form-select {
-    background-color: #0b0713 !important;
-    border: 1px solid rgba(111, 54, 255, 0.3) !important;
-    color: #ffffff !important;
-    border-radius: 4px !important;
+.formulario .form-control,
+.formulario .form-select {
+    background-color: #f3f8fb !important;
+    border: 1px solid #bfd5e3 !important;
+    color: #263f50 !important;
+    border-radius: 8px !important;
     padding: 10px 15px;
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.input-group-text {
-    background-color: rgba(111, 54, 255, 0.1) !important;
-    border: 1px solid rgba(111, 54, 255, 0.3) !important;
-    color: var(--blanco-suave);
-    font-weight: 600;
-    font-size: 0.90rem;
+.formulario .input-group-text {
+    background: linear-gradient(135deg, var(--azul-oscuro), #2d779b) !important;
+    border: 1px solid var(--azul-oscuro) !important;
+    color: #ffffff !important;
+    font-weight: 700;
+    font-size: 0.85rem;
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
 
 .formulario label,
 .formulario .form-label {
-    color: var(--blanco-suave);
-    font-weight: 600;
-    font-size: 0.90rem;
+    color: var(--azul-oscuro);
+    font-weight: 700;
+    font-size: 0.85rem;
     text-transform: uppercase;
     letter-spacing: 0.5px;
     margin-bottom: 8px;
     display: block;
 }
 
-.form-control:focus,
-.form-select:focus {
-    border-color: #6f36ff !important;
-    box-shadow: 0 0 10px rgba(111, 54, 255, 0.4) !important;
+.formulario .form-control::placeholder {
+    color: #718797;
+    opacity: 1;
 }
 
-.form-select option {
-    background-color: #140f23 !important;
-    color: #ffffff !important;
+.formulario .form-control:focus,
+.formulario .form-select:focus {
+    background-color: #ffffff !important;
+    border-color: var(--azul-claro) !important;
+    box-shadow: 0 0 0 0.22rem rgba(60, 158, 196, 0.2) !important;
 }
 
-.form-check-label {
-    color: #ffffff !important;
+.formulario .form-select option {
+    background-color: #ffffff !important;
+    color: var(--texto-oscuro) !important;
+}
+
+.formulario .form-check-label {
+    color: var(--texto-oscuro) !important;
     text-transform: none !important;
-    font-weight: 400 !important;
+    font-weight: 500 !important;
     font-size: 1rem;
 }
 
-.form-check-input {
-    background-color: #0b0713 !important;
-    border: 1px solid #6f36ff !important;
+.formulario .form-check-input {
+    background-color: #f3f8fb !important;
+    border: 1px solid var(--azul-oscuro) !important;
 }
 
-.form-check-input:checked {
-    background-color: #6f36ff !important;
-    border-color: #6f36ff !important;
+.formulario .form-check-input:checked {
+    background-color: var(--azul-claro) !important;
+    border-color: var(--azul-claro) !important;
+}
+
+.formulario .form-range {
+    --bs-form-range-thumb-bg: var(--azul-oscuro);
+    --bs-form-range-thumb-active-bg: #194b67;
+    --bs-form-range-track-bg: #d0e4ee;
+    accent-color: var(--azul-claro);
 }
 
 #range4 {
@@ -239,7 +249,7 @@ body {
 }
 
 #rangeValue {
-    background-color: #6f36ff !important;
+    background-color: var(--azul-oscuro) !important;
     color: #ffffff !important;
     padding: 3px 10px;
     border-radius: 4px;
@@ -249,22 +259,27 @@ body {
 }
 
 .btn-enviar {
-    background-color: #6f36ff !important;
-    color: var(--blanco-suave);
+    background: linear-gradient(135deg, #235f81 0%, #3c9ec4 100%) !important;
+    color: #ffffff !important;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 1px;
     padding: 12px 30px;
     border: none !important;
-    border-radius: 4px;
+    border-radius: 8px;
     cursor: pointer;
-    box-shadow: 0 4px 15px rgba(111, 54, 255, 0.4);
+    box-shadow: 0 4px 12px rgba(35, 95, 129, 0.25);
     transition: 0.3s;
 }
 
 .btn-enviar:hover {
-    background-color: #ffffff !important;
-    color: black;
+    opacity: 0.92;
+    transform: translateY(-2px);
+}
+
+.btn-enviar:focus-visible {
+    outline: 3px solid rgba(60, 158, 196, 0.35);
+    outline-offset: 3px;
 }
 
 .logo {

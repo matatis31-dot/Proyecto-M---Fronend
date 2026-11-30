@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import Swal from 'sweetalert2';
 import logoImg from '../assets/logo.png';
-import supraImg from '../assets/supra.png';
+import supraImg from '../assets/hero.png';
 import { useNavigate } from 'react-router-dom';
 import '../css/Clientes.css';
 import { CerrarSesion } from '../utils/CerrarSesion.js';
@@ -32,7 +32,7 @@ const EstadoInicialForm = {
     color: ''
 };
 
-function GestionClientes({ alSalir }) {
+function GestionClientes() {
     const [clientes, setClientes] = useState([]);
     const [filasTabla, setFilasTabla] = useState([]);
     const [formData, setFormData] = useState(EstadoInicialForm);
@@ -41,13 +41,13 @@ function GestionClientes({ alSalir }) {
     const [carga, setCarga] = useState(false);
     const navigate = useNavigate();
 
-    const obtenerConfigAuth = () => {
+    const obtenerConfigAuth = useCallback(() => {
         const token = sessionStorage.getItem('token');
         return token ? { headers: { Authorization: `Bearer ${token}` } } : {};
-    };
+    }, []);
 
     // Cargar clientes (con sus vehículos anidados) desde Spring Boot
-    const obtenerDatos = async () => {
+    const obtenerDatos = useCallback(async () => {
         try {
             const resp = await axios.get(API_CLIENTES, obtenerConfigAuth());
             const listaClientes = Array.isArray(resp.data) ? resp.data : [];
@@ -70,11 +70,12 @@ function GestionClientes({ alSalir }) {
         } catch (error) {
             console.error("Error al cargar clientes desde el backend:", error);
         }
-    };
+    }, [obtenerConfigAuth]);
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         obtenerDatos();
-    }, []);
+    }, [obtenerDatos]);
 
     const handleChange = (e) => {
         const { id, value } = e.target;
@@ -82,23 +83,31 @@ function GestionClientes({ alSalir }) {
         if (id === 'cedula' && formData.id === null) {
             setFormData(prev => ({ ...prev, [id]: value }));
 
-            if (value.trim() !== '') {
-                const encontrado = clientes.find(c => String(c.cedula) === value.trim());
+            const encontrado = value.trim()
+                ? clientes.find(c => String(c.cedula) === value.trim())
+                : null;
 
-                if (encontrado) {
+            if (encontrado) {
+                setFormData(prev => ({
+                    ...prev,
+                    nombre: encontrado.nombre || '',
+                    apellido: encontrado.apellido || '',
+                    telefono: encontrado.telefono || '',
+                    correo: encontrado.correo || '',
+                    estado: encontrado.estado || 'ACTIVO'
+                }));
+                setClienteExistenteBloqueado(encontrado);
+            } else {
+                if (clienteExistenteBloqueado) {
                     setFormData(prev => ({
                         ...prev,
-                        nombre: encontrado.nombre || '',
-                        apellido: encontrado.apellido || '',
-                        telefono: encontrado.telefono || '',
-                        correo: encontrado.correo || '',
-                        estado: encontrado.estado || 'ACTIVO'
+                        nombre: '',
+                        apellido: '',
+                        telefono: '',
+                        correo: '',
+                        estado: 'ACTIVO'
                     }));
-                    setClienteExistenteBloqueado(encontrado);
-                } else {
-                    setClienteExistenteBloqueado(null);
                 }
-            } else {
                 setClienteExistenteBloqueado(null);
             }
         } else {
