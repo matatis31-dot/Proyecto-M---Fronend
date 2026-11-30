@@ -10,7 +10,12 @@ import Inventario from './pages/Inventario.jsx';
 import GestionClientes from './pages/GestionClientes.jsx';
 import Pro_Facturas from './pages/Pro_Facturas.jsx';
 import Pro_Calificacion from './pages/Pro_Calificacion.jsx';
+import AsignarServicios from './pages/AsignarServicios.jsx';
 import ProteccionPaginas from './components/RutasProtegidas.jsx';
+import img1 from './assets/img1.png';
+import img2 from './assets/img2.png';
+import img3 from './assets/img3.png';
+import logo from './assets/logo.png';
 
 import './App.css';
 
@@ -19,15 +24,15 @@ const LOGIN_URL = 'http://localhost:8080/api/auth/login';
 // Ruta de inicio según el rol que devuelve el backend
 const RUTA_POR_ROL = {
   SUPER_ADMIN: '/Inicio',
-  admin: '/Inicio',
-  ADMINISTRATIVO: '/Inventario',
-  AUXILIAR: '/GestionClientes',
+  ADMIN: '/Inventario',
+  MECANICO: '/AsignarServicios',
+  CLIENTE: '/GestionClientes',
 };
 
 const SLIDES = [
-  { src: '/src/assets/img1.png', alt: 'Instalaciones 1' },
-  { src: '/src/assets/img2.png', alt: 'Equipo de trabajo 2' },
-  { src: '/src/assets/img3.png', alt: 'Atención al cliente 3' },
+  { src: img1, alt: 'Instalaciones 1' },
+  { src: img2, alt: 'Equipo de trabajo 2' },
+  { src: img3, alt: 'Atención al cliente 3' },
 ];
 
 const SERVICIOS = [
@@ -165,12 +170,6 @@ function Landing() {
           justify-content: center;
         }
 
-        .carousel-container,
-        .slide img {
-          width: 100%;
-          max-width: 100%;
-        }
-
         @media (max-width: 768px) {
           .navbar-chaparro {
             flex-direction: column;
@@ -248,7 +247,7 @@ function Landing() {
       <header className="navbar-chaparro">
         {/* 1. Apartado para el logo y el título */}
         <div className="navbar-title">
-          <img src="/image/logo.png" alt="Logo Taller Chaparro" className="navbar-logo" />
+          <img src={logo} alt="Logo Taller Chaparro" className="navbar-logo" />
           <h1>Taller Chaparro</h1>
         </div>
 
@@ -502,10 +501,10 @@ function App() {
     <Routes>
       <Route path="/" element={<Landing />} />
 
-      <Route
+<Route
         path="/Inicio"
         element={
-          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN', 'admin']}>
+          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN']}>
             <InicioJefe />
           </ProteccionPaginas>
         }
@@ -513,7 +512,7 @@ function App() {
       <Route
         path="/Pedidos"
         element={
-          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN', 'admin']}>
+          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN']}>
             <Pedidos />
           </ProteccionPaginas>
         }
@@ -521,7 +520,7 @@ function App() {
       <Route
         path="/ProveedoresGestion"
         element={
-          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN', 'admin']}>
+          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN']}>
             <Proveedores />
           </ProteccionPaginas>
         }
@@ -529,7 +528,7 @@ function App() {
       <Route
         path="/Facturas"
         element={
-          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN', 'admin']}>
+          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN']}>
             <Pro_Facturas />
           </ProteccionPaginas>
         }
@@ -537,7 +536,7 @@ function App() {
       <Route
         path="/Calificacion"
         element={
-          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN', 'admin']}>
+          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN']}>
             <Pro_Calificacion />
           </ProteccionPaginas>
         }
@@ -545,7 +544,7 @@ function App() {
       <Route
         path="/Calificaciones"
         element={
-          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN', 'admin']}>
+          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN']}>
             <Pro_Calificacion />
           </ProteccionPaginas>
         }
@@ -553,7 +552,7 @@ function App() {
       <Route
         path="/Pro_Calificacion"
         element={
-          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN', 'admin']}>
+          <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN']}>
             <Pro_Calificacion />
           </ProteccionPaginas>
         }
@@ -561,15 +560,23 @@ function App() {
       <Route
         path="/Inventario"
         element={
-          <ProteccionPaginas rolesPermitidos={['ADMINISTRATIVO']}>
+          <ProteccionPaginas rolesPermitidos={['ADMIN', 'SUPER_ADMIN']}>
             <Inventario />
+          </ProteccionPaginas>
+        }
+      />
+      <Route
+        path="/AsignarServicios"
+        element={
+          <ProteccionPaginas rolesPermitidos={['MECANICO', 'SUPER_ADMIN']}>
+            <AsignarServicios />
           </ProteccionPaginas>
         }
       />
       <Route
         path="/GestionClientes"
         element={
-          <ProteccionPaginas rolesPermitidos={['AUXILIAR']}>
+          <ProteccionPaginas rolesPermitidos={['CLIENTE', 'SUPER_ADMIN']}>
             <GestionClientes />
           </ProteccionPaginas>
         }
