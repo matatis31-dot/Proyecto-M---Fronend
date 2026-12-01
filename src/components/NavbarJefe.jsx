@@ -11,7 +11,7 @@ function NavbarJefe() {
   }
 
   return (
-    <header className="header-principal navbar navbar-expand-lg">
+    <header className="header-principal navbar navbar-expand-lg navbar-jefe">
       <div className="container-fluid container-header">
         <div className="logo-marca-wrapper d-flex align-items-center">
           <img

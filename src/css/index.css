@@ -39,7 +39,7 @@ body {
     padding: 8px 20px !important;
     border-radius: 25px;
     font-weight: 700 !important;
-    color: white !important;
+    color: #235f81!important;
     white-space: nowrap; 
     box-shadow: 0 4px 10px rgba(95, 30, 215, 0.3);
 }
@@ -90,7 +90,6 @@ body {
     content: "";
     width: 0;
     height: 2px;
-    background-color: var(--morado-clarito);
     position: absolute;
     left: 0;
     bottom: 0;
@@ -103,17 +102,15 @@ body {
 
 
 .header-principal .btn-cita-nav {
-    background-color: var(--morado-principal);
     padding: 8px 20px !important;
     border-radius: 25px;
     font-weight: 700 !important;
-    color: white !important;
-    box-shadow: 0 4px 10px rgba(95, 30, 215, 0.3);
+    color: #235f81 !important;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
 }
 
 .header-principal .btn-cita-nav:hover {
-    background-color: var(--morado-clarito);
-    box-shadow: 0 0 15px rgba(111, 66, 193, 0.6);
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.6);
 }
 
 .btn-login-nav{
@@ -123,6 +120,42 @@ body {
     font-weight: 700 !important;
     color: white !important;
     box-shadow: 0 4px 10px rgba(95, 30, 215, 0.3);
+}
+
+.header-principal.navbar-jefe {
+    background: #235f81 !important;
+    border-bottom-color: #1d506d;
+}
+
+.navbar-jefe .marca,
+.navbar-jefe .nav-link,
+.navbar-jefe .btn-login-nav {
+    font-family: "Cambria Math", "STIX Two Math", serif;
+    font-style: italic;
+    font-weight: 700;
+}
+
+.navbar-jefe .marca {
+    background: none;
+    color: #f8fafc;
+    -webkit-text-fill-color: #f8fafc;
+}
+
+.navbar-jefe .nav-link {
+    color: #f8fafc !important;
+}
+
+.navbar-jefe .nav-link:not(.btn-cita-nav)::after {
+    background-color: #93c5fd;
+}
+
+.navbar-jefe .btn-login-nav {
+    background-color: #1d4ed8;
+    color: #fff !important;
+}
+
+.navbar-jefe .btn-login-nav:hover {
+    background-color: #2563eb;
 }
 
 .custom-toggler.navbar-toggler {
