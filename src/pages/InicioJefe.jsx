@@ -9,27 +9,30 @@ import '../css/InicioJefe.css';
 
 const API_URL = 'http://localhost:8080/api/pedidos';
 
+function obtenerToken() {
+    const rawToken = sessionStorage.getItem('token');
+    return rawToken ? rawToken.replace(/^"|"$/g, '').trim() : '';
+}
+
+async function solicitarPedidos() {
+    const token = obtenerToken();
+    const rta = await axios.get(API_URL, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+
+    return Array.isArray(rta.data) ? rta.data : [];
+}
+
 function InicioJefe() {
     // Arreglo vacío inicialmente para que React renderice la estructura sin fallar antes de que llegue la respuesta del backend
     const [datos, setDatos] = useState([]);
 
-    // Obtiene el token desde sessionStorage limpiando posibles comillas o espacios extra
-    function obtenerToken() {
-        const rawToken = sessionStorage.getItem('token');
-        return rawToken ? rawToken.replace(/^"|"$/g, '').trim() : '';
-    }
-
     // Función para consultar todos los pedidos guardados en PostgreSQL
     async function consultar() {
-        const token = obtenerToken();
-
         try {
-            const rta = await axios.get(API_URL, {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            });
-            setDatos(Array.isArray(rta.data) ? rta.data : []);
+            setDatos(await solicitarPedidos());
         } catch (error) {
             console.error('Error al obtener pedidos:', error.response?.status || error.message);
             Swal.fire('Error al obtener registros');
@@ -38,12 +41,26 @@ function InicioJefe() {
 
     // Se ejecuta una sola vez al entrar a la vista de Inicio
     useEffect(() => {
-        consultar();
+        let activo = true;
+
+        solicitarPedidos()
+            .then((pedidos) => {
+                if (activo) setDatos(pedidos);
+            })
+            .catch((error) => {
+                if (!activo) return;
+                console.error('Error al obtener pedidos:', error.response?.status || error.message);
+                Swal.fire('Error al obtener registros');
+            });
+
+        return () => {
+            activo = false;
+        };
     }, []);
 
     // Función para actualizar el estado ('Recibido' o 'Cancelado') de un pedido
     const cambiarestado = async (id, nuevoestado) => {
-        const token = obtenerToken(sessionStorage.getItem('token'));
+        const token = obtenerToken();
 
         try {
             await axios.patch(
@@ -55,7 +72,7 @@ function InicioJefe() {
                     }
                 }
             );
-            consultar();
+            await consultar();
         } catch (error) {
             console.error('Error al actualizar estado:', error.response?.status || error.message);
             Swal.fire('Error al actualizar');

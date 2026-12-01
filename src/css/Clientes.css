@@ -215,8 +215,10 @@ body {
 }
 
 .carro {
-    width: 150px;
-    height: 100px;
+    width: clamp(220px, 32vw, 380px);
+    max-width: 42%;
+    height: auto;
+    object-fit: contain;
     animation: moverAuto 2.0s ease-in-out infinite alternate;
 }
 
@@ -308,6 +310,18 @@ body {
 
     .sidebar.offcanvas:hover ~ .dashboard-main {
         padding-left: 25px;
+    }
+}
+
+@media screen and (max-width: 576px) {
+    .header {
+        flex-wrap: wrap;
+    }
+
+    .carro {
+        width: min(100%, 320px);
+        max-width: 100%;
+        margin: 12px auto 0;
     }
 }
 
