@@ -5,7 +5,7 @@ import logoImg from '../assets/logo.png';
 import '../css/Inventario.css';
 import { CerrarSesion } from '../utils/CerrarSesion.js';
 
-const API_URL = "http://localhost:8080/productos";
+const API_URL = "http://localhost:8080/api/productos";
 
 const OPCIONES_REPUESTOS = [
   "Aceite Sintético 10W40",
@@ -23,9 +23,10 @@ const OPCIONES_REPUESTOS = [
 function Inventario() {
   const [productos, setProductos] = useState([]);
   const [formData, setFormData] = useState({
-    id: "",
-    Lproducto: "",
-    cantidad: ""
+    id_producto: null,
+    nombre: "",
+    cantidad: "",
+    precio: ""
   });
   const navigate = useNavigate();
 
@@ -44,9 +45,28 @@ function Inventario() {
   }, [obtenerConfigAuth]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    consultarP();
-  }, [consultarP]);
+    let cancelado = false;
+
+    axios.get(API_URL, obtenerConfigAuth())
+      .then((respuesta) => {
+        if (!cancelado) {
+          setProductos(Array.isArray(respuesta.data) ? respuesta.data : []);
+        }
+      })
+      .catch((error) => {
+        if (!cancelado) {
+          console.error("Error al consultar API:", error);
+        }
+      });
+
+    return () => {
+      cancelado = true;
+    };
+  }, [obtenerConfigAuth]);
+
+  const obtenerIdProducto = (producto) => {
+    return producto?.id_producto ?? producto?.id_Producto ?? producto?.idProducto ?? null;
+  };
 
   const obtenerEstadoYBadge = (cantidadNum) => {
     if (cantidadNum === 0) {
@@ -64,68 +84,90 @@ function Inventario() {
     });
   };
 
+  const limpiarFormulario = () => {
+    setFormData({
+      id_producto: null,
+      nombre: "",
+      cantidad: "",
+      precio: ""
+    });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     const cantidadNum = parseInt(formData.cantidad, 10) || 0;
-    const { estado, claseBadge } = obtenerEstadoYBadge(cantidadNum);
+    const { estado } = obtenerEstadoYBadge(cantidadNum);
 
     const nuevoProducto = {
-      id: String(Date.now()),
-      Lproducto: formData.Lproducto,
+      nombre: formData.nombre,
       cantidad: cantidadNum,
-      estado,
-      claseBadge
+      precio: parseFloat(formData.precio) || 0,
+      estado: estado
     };
 
     try {
       await axios.post(API_URL, nuevoProducto, obtenerConfigAuth());
       await consultarP();
-      setFormData({ id: "", Lproducto: "", cantidad: "" });
+      limpiarFormulario();
 
       const botonCerrar = document.querySelector("#modalProducto .btn-close");
       if (botonCerrar) botonCerrar.click();
     } catch (error) {
       console.error("Error al guardar producto:", error);
+      alert("Error al guardar producto.");
     }
   };
 
   const prepararModificacion = (producto) => {
     setFormData({
-      id: producto.id,
-      Lproducto: producto.Lproducto,
-      cantidad: producto.cantidad
+      id_producto: obtenerIdProducto(producto),
+      nombre: producto.nombre,
+      cantidad: producto.cantidad,
+      precio: producto.precio
     });
   };
 
   const handleUpdate = async (e) => {
     e.preventDefault();
+    if (!formData.id_producto) {
+      alert("No se encontró el ID del producto para actualizar.");
+      return;
+    }
+
     const cantidadNum = parseInt(formData.cantidad, 10) || 0;
-    const { estado, claseBadge } = obtenerEstadoYBadge(cantidadNum);
+    const { estado } = obtenerEstadoYBadge(cantidadNum);
 
     const productoActualizado = {
-      id: formData.id,
-      Lproducto: formData.Lproducto,
+      id_producto: formData.id_producto,
+      nombre: formData.nombre,
       cantidad: cantidadNum,
-      estado,
-      claseBadge
+      precio: parseFloat(formData.precio) || 0,
+      estado: estado
     };
 
     try {
-      await axios.put(`${API_URL}/${formData.id}`, productoActualizado, obtenerConfigAuth());
+      await axios.put(`${API_URL}/${formData.id_producto}`, productoActualizado, obtenerConfigAuth());
       await consultarP();
-      setFormData({ id: "", Lproducto: "", cantidad: "" });
+      limpiarFormulario();
 
       const botonCerrar = document.querySelector("#modalModificar .btn-close");
       if (botonCerrar) botonCerrar.click();
     } catch (error) {
       console.error("Error al actualizar producto:", error);
+      alert("Error al actualizar producto.");
     }
   };
 
   const eliminarProducto = async (producto) => {
-    if (window.confirm(`¿Desea eliminar este producto? ${producto.Lproducto}`)) {
+    const idReal = obtenerIdProducto(producto);
+    if (!idReal) {
+      alert("No se encontró el ID del producto.");
+      return;
+    }
+
+    if (window.confirm(`¿Desea eliminar este producto? ${producto.nombre}`)) {
       try {
-        await axios.delete(`${API_URL}/${producto.id}`, obtenerConfigAuth());
+        await axios.delete(`${API_URL}/${idReal}`, obtenerConfigAuth());
         consultarP();
       } catch (error) {
         console.error("Error al eliminar:", error);
@@ -139,9 +181,9 @@ function Inventario() {
     navigate('/', { replace: true });
   };
 
-  const activos = productos.filter((p) => p.estado === "Activo").length;
-  const bajoStock = productos.filter((p) => p.estado === "Bajo Stock").length;
-  const sinStock = productos.filter((p) => p.estado === "Sin Stock").length;
+  const activos = productos.filter((p) => p.cantidad > 5).length;
+  const bajoStock = productos.filter((p) => p.cantidad > 0 && p.cantidad <= 5).length;
+  const sinStock = productos.filter((p) => p.cantidad === 0).length;
 
   return (
     <>
@@ -221,7 +263,7 @@ function Inventario() {
                 className="btn btn-inventario"
                 data-bs-toggle="modal"
                 data-bs-target="#modalProducto"
-                onClick={() => setFormData({ id: "", Lproducto: "", cantidad: "" })}
+                onClick={limpiarFormulario}
               >
                 <i className="fa-solid fa-plus"></i> Agregar
               </button>
@@ -232,39 +274,45 @@ function Inventario() {
                 <thead>
                   <tr>
                     <th>Nombre Producto</th>
+                    <th>Precio</th>
                     <th>Cantidad</th>
                     <th>Estado</th>
                     <th>Acciones</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {productos.map((prod) => (
-                    <tr key={prod.id}>
-                      <td>{prod.Lproducto}</td>
-                      <td>{prod.cantidad}</td>
-                      <td>
-                        <span className={`badge ${prod.claseBadge}`}>
-                          {prod.estado}
-                        </span>
-                      </td>
-                      <td>
-                        <button
-                          className="btn btn-sm btn-warning me-2"
-                          data-bs-toggle="modal"
-                          data-bs-target="#modalModificar"
-                          onClick={() => prepararModificacion(prod)}
-                        >
-                          <i className="fa-solid fa-pen-to-square"></i>
-                        </button>
-                        <button
-                          className="btn btn-sm btn-outline-danger me-2"
-                          onClick={() => eliminarProducto(prod)}
-                        >
-                          <i className="fa-solid fa-trash"></i>
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
+                  {productos.map((prod) => {
+                    const idReal = obtenerIdProducto(prod);
+                    const { estado, claseBadge } = obtenerEstadoYBadge(prod.cantidad);
+                    return (
+                      <tr key={idReal}>
+                        <td>{prod.nombre}</td>
+                        <td>${Number(prod.precio || 0).toLocaleString()}</td>
+                        <td>{prod.cantidad}</td>
+                        <td>
+                          <span className={`badge ${claseBadge}`}>
+                            {prod.estado || estado}
+                          </span>
+                        </td>
+                        <td>
+                          <button
+                            className="btn btn-sm btn-warning me-2"
+                            data-bs-toggle="modal"
+                            data-bs-target="#modalModificar"
+                            onClick={() => prepararModificacion(prod)}
+                          >
+                            <i className="fa-solid fa-pen-to-square"></i>
+                          </button>
+                          <button
+                            className="btn btn-sm btn-outline-danger me-2"
+                            onClick={() => eliminarProducto(prod)}
+                          >
+                            <i className="fa-solid fa-trash"></i>
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -286,10 +334,10 @@ function Inventario() {
               <form id="formProducto" onSubmit={handleSubmit}>
                 <div className="mb-3">
                   <select
-                    name="Lproducto"
+                    name="nombre"
                     className="form-select"
                     required
-                    value={formData.Lproducto}
+                    value={formData.nombre}
                     onChange={handleChange}
                   >
                     <option value="" disabled hidden>Seleccione una opción</option>
@@ -304,11 +352,25 @@ function Inventario() {
                 <div className="mb-3">
                   <input
                     type="number"
+                    name="precio"
+                    className="form-control"
+                    placeholder="Precio"
+                    min="0"
+                    step="0.01"
+                    value={formData.precio}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                <div className="mb-3">
+                  <input
+                    type="number"
                     name="cantidad"
                     className="form-control"
                     placeholder="Cantidad Inicial"
                     min="0"
-                    value={formData.cantidad || ''}
+                    value={formData.cantidad}
                     onChange={handleChange}
                     required
                   />
@@ -338,10 +400,10 @@ function Inventario() {
                 <div className="mb-3">
                   <label className="form-label">Nombre del Producto</label>
                   <select
-                    name="Lproducto"
-                    value={formData.Lproducto}
+                    name="nombre"
+                    value={formData.nombre}
                     onChange={handleChange}
-                    className="form-select mb-3"
+                    className="form-select"
                     required
                   >
                     <option value="" disabled hidden>
@@ -354,6 +416,22 @@ function Inventario() {
                     ))}
                   </select>
                 </div>
+
+                <div className="mb-3">
+                  <label className="form-label">Precio</label>
+                  <input
+                    type="number"
+                    name="precio"
+                    className="form-control"
+                    placeholder="Precio"
+                    min="0"
+                    step="0.01"
+                    value={formData.precio}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
                 <div className="mb-3">
                   <label className="form-label">Cantidad</label>
                   <input
@@ -362,7 +440,7 @@ function Inventario() {
                     className="form-control"
                     placeholder="Cantidad"
                     min="0"
-                    value={formData.cantidad || ''}
+                    value={formData.cantidad}
                     onChange={handleChange}
                     required
                   />

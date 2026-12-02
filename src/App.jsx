@@ -7,7 +7,7 @@ import InicioJefe from './pages/InicioJefe.jsx';
 import GestionUsuarios from './pages/GestionUsuarios.jsx';
 import Pedidos from './pages/Pedidos.jsx';
 import Proveedores from './pages/Proveedores.jsx';
-import Inventario from './pages/Inventario.jsx';
+import Inventario from './pages/inventario.jsx';
 import GestionClientes from './pages/GestionClientes.jsx';
 import Pro_Facturas from './pages/Pro_Facturas.jsx';
 import Pro_Calificacion from './pages/Pro_Calificacion.jsx';

@@ -22,13 +22,12 @@ function GestionUsuarios() {
   const [usuarios, setUsuarios] = useState([]);
   const [busqueda, setBusqueda] = useState('');
   const [filtroRol, setFiltroRol] = useState('TODOS');
-  const [cargando, setCargando] = useState(false);
+  const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   const [mostrarForm, setMostrarForm] = useState(false);
   const [form, setForm] = useState(ESTADO_INICIAL_USUARIO);
 
   const cargarUsuarios = useCallback(async () => {
-    setCargando(true);
     try {
       const data = await listarUsuarios();
       const lista = Array.isArray(data) ? data : data?.content || [];
@@ -42,8 +41,37 @@ function GestionUsuarios() {
   }, []);
 
   useEffect(() => {
+    let cancelado = false;
+
+    const cargarInicialmente = async () => {
+      try {
+        const data = await listarUsuarios();
+        if (!cancelado) {
+          const lista = Array.isArray(data) ? data : data?.content || [];
+          setUsuarios(lista);
+          setError('');
+        }
+      } catch (err) {
+        if (!cancelado) {
+          setError(err.message || 'Error al cargar los usuarios');
+        }
+      } finally {
+        if (!cancelado) {
+          setCargando(false);
+        }
+      }
+    };
+
+    cargarInicialmente();
+    return () => {
+      cancelado = true;
+    };
+  }, []);
+
+  const actualizarLista = () => {
+    setCargando(true);
     cargarUsuarios();
-  }, [cargarUsuarios]);
+  };
 
   const usuariosFiltrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
@@ -224,7 +252,7 @@ function GestionUsuarios() {
         <div className="acciones-grupo">
           <button
             className="btn btn-outline-secondary"
-            onClick={cargarUsuarios}
+            onClick={actualizarLista}
             disabled={cargando}
           >
             Actualizar lista
