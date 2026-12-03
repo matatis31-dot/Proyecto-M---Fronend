@@ -1,52 +1,91 @@
-
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
+import { CerrarSesion } from "../utils/CerrarSesion.js";
 import "../css/Trabajadores.css";
 import mecanico from "../assets/macanicoEjemplo.png";
 
-function Trabajador({ onNavigate = () => {} }) {
-  const nombreTrabajador = "Carlos Betancourt";
+const API_MIS_TRABAJOS = "http://localhost:8080/api/servicios/mis-trabajos";
+const API_SERVICIOS = "http://localhost:8080/api/servicios";
+
+function Trabajador() {
+  const navigate = useNavigate();
+
+  // Datos reales del trabajador logueado guardados en sessionStorage
+  const nombreTrabajador = sessionStorage.getItem("nombre") || "Trabajador";
+  const correoTrabajador = sessionStorage.getItem("correo") || "Sin correo registrado";
+
   const [esActivo, setEsActivo] = useState(true);
-  const [saludo, setSaludo] = useState("");
   const [servicios, setServicios] = useState([]);
+  const hora = new Date().getHours();
+  const saludo = hora < 12
+    ? "¡Buenos días!"
+    : hora < 18
+      ? "¡Buenas tardes!"
+      : "¡Buenas noches!";
 
-  const API = "http://localhost:8080/Trabajadores";
-
-  useEffect(() => {
-    const cargarServicios = async () => {
-      try {
-        const respuesta = await fetch(API);
-        const datos = await respuesta.json();
-        setServicios(Array.isArray(datos) ? datos : []);
-      } catch (error) {
-        Swal.fire("Error", "No se pudieron cargar los servicios", "error");
-      }
-    };
-
-    cargarServicios();
+  const obtenerHeadersAuth = useCallback((conJson = false) => {
+    const token = sessionStorage.getItem("token");
+    const headers = {};
+    if (conJson) headers["Content-Type"] = "application/json";
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+    return headers;
   }, []);
 
-  useEffect(() => {
-    const hora = new Date().getHours();
-    let saludoCalculado = "";
+  const cargarServicios = useCallback(async () => {
+    try {
+      const respuesta = await fetch(API_MIS_TRABAJOS, {
+        headers: obtenerHeadersAuth(),
+      });
 
-    if (hora < 12) {
-      saludoCalculado = "¡Buenos días!";
-    } else if (hora < 18) {
-      saludoCalculado = "¡Buenas tardes!";
-    } else {
-      saludoCalculado = "¡Buenas noches!";
+      if (!respuesta.ok) {
+        throw new Error("Error al consultar trabajos asignados");
+      }
+
+      const datos = await respuesta.json();
+      setServicios(Array.isArray(datos) ? datos : []);
+    } catch (error) {
+      console.error(error);
+      Swal.fire("Error", "No se pudieron cargar tus servicios asignados", "error");
     }
+  }, [obtenerHeadersAuth]);
 
-    setSaludo(saludoCalculado);
+  useEffect(() => {
+    // La carga es asíncrona; el estado se actualiza al recibir la respuesta.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    cargarServicios();
+  }, [cargarServicios]);
 
-    console.log(`${saludoCalculado} Bienvenido al perfil de ${nombreTrabajador}.`);
-    console.log("Fecha:", new Date().toLocaleDateString());
-    console.log("Hora:", new Date().toLocaleTimeString());
-  }, [nombreTrabajador]);
+  const handleCambiarEstado = async (id, nuevoEstado) => {
+    try {
+      const respuesta = await fetch(`${API_SERVICIOS}/${id}`, {
+        method: "PATCH",
+        headers: obtenerHeadersAuth(true),
+        body: JSON.stringify({ estado: nuevoEstado }),
+      });
+
+      if (!respuesta.ok) {
+        throw new Error("No se pudo actualizar el estado");
+      }
+
+      setServicios((prev) =>
+        prev.map((s) => (s.id === id ? { ...s, estado: nuevoEstado } : s))
+      );
+
+      Swal.fire("Actualizado", `Estado cambiado a ${nuevoEstado}`, "success");
+    } catch (error) {
+      console.error(error);
+      Swal.fire("Error", "No se pudo actualizar el estado del servicio", "error");
+    }
+  };
 
   const toggleEstado = () => {
     setEsActivo(!esActivo);
+  };
+
+  const logout = () => {
+    CerrarSesion();
+    navigate("/", { replace: true });
   };
 
   const asignados = servicios.filter((servicio) => servicio.estado === "Asignado").length;
@@ -54,12 +93,12 @@ function Trabajador({ onNavigate = () => {} }) {
   const pendientes = servicios.filter((servicio) => servicio.estado === "Pendiente").length;
 
   const horarios = [
-    { dia: 'Lunes', entrada: '8:00 AM', salida: '6:00 PM' },
-    { dia: 'Martes', entrada: '8:00 AM', salida: '6:00 PM' },
-    { dia: 'Miércoles', entrada: '8:00 AM', salida: '6:00 PM' },
-    { dia: 'Jueves', entrada: '8:00 AM', salida: '6:00 PM' },
-    { dia: 'Viernes', entrada: '8:00 AM', salida: '6:00 PM' },
-    { dia: 'Sábado', entrada: '8:00 AM', salida: '2:00 PM' },
+    { dia: "Lunes", entrada: "8:00 AM", salida: "6:00 PM" },
+    { dia: "Martes", entrada: "8:00 AM", salida: "6:00 PM" },
+    { dia: "Miércoles", entrada: "8:00 AM", salida: "6:00 PM" },
+    { dia: "Jueves", entrada: "8:00 AM", salida: "6:00 PM" },
+    { dia: "Viernes", entrada: "8:00 AM", salida: "6:00 PM" },
+    { dia: "Sábado", entrada: "8:00 AM", salida: "2:00 PM" },
   ];
 
   return (
@@ -72,11 +111,11 @@ function Trabajador({ onNavigate = () => {} }) {
         </div>
 
         <nav>
-          <button type="button" onClick={() => onNavigate('AsignarServicios')}>
-            Servicios
+          <button type="button" onClick={cargarServicios}>
+            Actualizar Trabajos
           </button>
-          <button type="button" onClick={() => onNavigate('home')}>
-            Inicio
+          <button type="button" onClick={logout}>
+            Cerrar Sesión
           </button>
         </nav>
       </header>
@@ -91,9 +130,8 @@ function Trabajador({ onNavigate = () => {} }) {
           <div className="datos">
             <p className="saludo-texto">{saludo}</p>
             <h1>{nombreTrabajador}</h1>
-            <h3>Mecánico Automotriz</h3>
+            <h3>Trabajador / Mecánico Automotriz</h3>
 
-            {/* Botón dinámico de estado */}
             <span
               className={esActivo ? "activo activo-activo" : "activo activo-descanso"}
               onClick={toggleEstado}
@@ -111,9 +149,8 @@ function Trabajador({ onNavigate = () => {} }) {
         <section className="info">
           <div className="card">
             <h2>Información</h2>
-            <p><i className="fa-solid fa-id-card"></i> ID: TRB-001</p>
-            <p><i className="fa-solid fa-phone"></i> 310 123 4567</p>
-            <p><i className="fa-solid fa-envelope"></i> trabajador@correo.com</p>
+            <p><i className="fa-solid fa-user"></i> {nombreTrabajador}</p>
+            <p><i className="fa-solid fa-envelope"></i> {correoTrabajador}</p>
             <p><i className="fa-solid fa-location-dot"></i> Bogotá, Colombia</p>
           </div>
 
@@ -127,6 +164,66 @@ function Trabajador({ onNavigate = () => {} }) {
               <li>Diagnóstico</li>
             </ul>
           </div>
+        </section>
+
+        {/* SECCIÓN ESTADÍSTICAS */}
+        <section className="estadisticas">
+          <div className="stat">
+            <h3>Servicios Asignados</h3>
+            <h1 id="asignados">{asignados}</h1>
+          </div>
+
+          <div className="stat">
+            <h3>Servicios Finalizados</h3>
+            <h1 id="finalizados">{finalizados}</h1>
+          </div>
+
+          <div className="stat">
+            <h3>Pendientes</h3>
+            <h1 id="pendientes">{pendientes}</h1>
+          </div>
+        </section>
+
+        {/* SECCIÓN TRABAJOS ASIGNADOS AL TRABAJADOR */}
+        <section className="horario">
+          <h2>Mis Servicios Asignados ({servicios.length})</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Servicio</th>
+                <th>Descripción</th>
+                <th>Fecha</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              {servicios.length === 0 ? (
+                <tr>
+                  <td colSpan="4" style={{ textAlign: "center", padding: "14px" }}>
+                    No tienes servicios asignados por el momento.
+                  </td>
+                </tr>
+              ) : (
+                servicios.map((s) => (
+                  <tr key={s.id}>
+                    <td>{s.servicio}</td>
+                    <td>{s.descripcion}</td>
+                    <td>{s.fecha}</td>
+                    <td>
+                      <select
+                        value={s.estado}
+                        onChange={(e) => handleCambiarEstado(s.id, e.target.value)}
+                      >
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="Asignado">Asignado</option>
+                        <option value="Finalizado">Finalizado</option>
+                      </select>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </section>
 
         {/* SECCIÓN HORARIO */}
@@ -154,24 +251,6 @@ function Trabajador({ onNavigate = () => {} }) {
               </tr>
             </tbody>
           </table>
-        </section>
-
-        {/* SECCIÓN ESTADÍSTICAS */}
-        <section className="estadisticas">
-          <div className="stat">
-            <h3>Servicios Asignados</h3>
-            <h1 id="asignados">{asignados}</h1>
-          </div>
-
-          <div className="stat">
-            <h3>Servicios Finalizados</h3>
-            <h1 id="finalizados">{finalizados}</h1>
-          </div>
-
-          <div className="stat">
-            <h3>Pendientes</h3>
-            <h1 id="pendientes">{pendientes}</h1>
-          </div>
         </section>
       </main>
     </div>

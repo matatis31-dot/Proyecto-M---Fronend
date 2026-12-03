@@ -13,6 +13,7 @@ import Pro_Facturas from './pages/Pro_Facturas.jsx';
 import Pro_Calificacion from './pages/Pro_Calificacion.jsx';
 import AsignarServicios from './pages/AsignarServicios.jsx';
 import ProteccionPaginas from './components/RutasProtegidas.jsx';
+import Trabajador from './pages/trabajador.jsx';
 import img1 from './assets/img1.png';
 import img2 from './assets/img2.png';
 import img3 from './assets/img3.png';
@@ -28,6 +29,7 @@ const RUTA_POR_ROL = {
   ADMIN: '/Inventario',
   MECANICO: '/AsignarServicios',
   CLIENTE: '/GestionClientes',
+  TRABAJADOR: '/trabajador',
 };
 
 const SLIDES = [
@@ -132,7 +134,9 @@ function Landing() {
 
       sessionStorage.setItem('token', data.token);
       sessionStorage.setItem('role', data.role);
-
+      sessionStorage.setItem('nombre', data.nombre || '');
+      sessionStorage.setItem('correo', data.correo || email);
+      
       // Limpia el modal de Bootstrap antes de navegar
       document.body.classList.remove('modal-open');
       document.querySelectorAll('.modal-backdrop').forEach((el) => el.remove());
@@ -587,6 +591,14 @@ function App() {
         element={
           <ProteccionPaginas rolesPermitidos={['SUPER_ADMIN']}>
             <GestionUsuarios />
+          </ProteccionPaginas>
+        }
+      />
+      <Route
+        path="/trabajador"
+        element={
+          <ProteccionPaginas rolesPermitidos={['TRABAJADOR', 'SUPER_ADMIN']}>
+            <Trabajador />
           </ProteccionPaginas>
         }
       />

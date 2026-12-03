@@ -1,30 +1,61 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import { CerrarSesion } from '../utils/CerrarSesion.js';
 import '../css/Asignarservicio.css';
 
+const API_SERVICIOS = 'http://localhost:8080/api/servicios';
+const API_TRABAJADORES = 'http://localhost:8080/api/servicios/trabajadores';
 
-export default function AsignarServicios({ onNavigate }) {
+export default function AsignarServicios() {
+  const navigate = useNavigate();
+
   const [servicio, setServicio] = useState('');
   const [descripcion, setDescripcion] = useState('');
   const [trabajador, setTrabajador] = useState('');
   const [fecha, setFecha] = useState('');
   const [servicios, setServicios] = useState([]);
+  const [trabajadoresRegistrados, setTrabajadoresRegistrados] = useState([]);
 
-  const API = 'http://localhost:8080/AsignarServicios';
+  const obtenerHeadersAuth = useCallback((conJson = false) => {
+    const token = sessionStorage.getItem('token');
+    const headers = {};
+    if (conJson) headers['Content-Type'] = 'application/json';
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    return headers;
+  }, []);
+
+  const cargarDatos = useCallback(async () => {
+    try {
+      const [respServicios, respTrabajadores] = await Promise.all([
+        fetch(API_SERVICIOS, { headers: obtenerHeadersAuth() }),
+        fetch(API_TRABAJADORES, { headers: obtenerHeadersAuth() })
+      ]);
+
+      if (respServicios.ok) {
+        const datosServicios = await respServicios.json();
+        setServicios(Array.isArray(datosServicios) ? datosServicios : []);
+      }
+
+      if (respTrabajadores.ok) {
+        const datosTrabajadores = await respTrabajadores.json();
+        const lista = Array.isArray(datosTrabajadores)
+          ? datosTrabajadores
+          : (datosTrabajadores.content || []);
+        setTrabajadoresRegistrados(lista);
+      } else {
+        console.error('Error HTTP al traer trabajadores:', respTrabajadores.status);
+      }
+    } catch (error) {
+      console.error('Error al cargar datos:', error);
+      Swal.fire('Error', 'No se pudieron cargar los servicios o trabajadores', 'error');
+    }
+  }, [obtenerHeadersAuth]);
 
   useEffect(() => {
-    const cargarServicios = async () => {
-      try {
-        const respuesta = await fetch(API);
-        const datos = await respuesta.json();
-        setServicios(Array.isArray(datos) ? datos : []);
-      } catch (error) {
-        Swal.fire('Error', 'No se pudieron cargar los servicios', 'error');
-      }
-    };
-
-    cargarServicios();
-  }, []);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    cargarDatos();
+  }, [cargarDatos]);
 
   const handleAsignarServicio = async () => {
     if (!servicio || !descripcion || !trabajador || !fecha) {
@@ -33,7 +64,6 @@ export default function AsignarServicios({ onNavigate }) {
     }
 
     const nuevoServicio = {
-      id: Date.now(),
       servicio,
       descripcion,
       trabajador,
@@ -42,9 +72,9 @@ export default function AsignarServicios({ onNavigate }) {
     };
 
     try {
-      const respuesta = await fetch(API, {
+      const respuesta = await fetch(API_SERVICIOS, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: obtenerHeadersAuth(true),
         body: JSON.stringify(nuevoServicio)
       });
 
@@ -58,16 +88,18 @@ export default function AsignarServicios({ onNavigate }) {
       setDescripcion('');
       setTrabajador('');
       setFecha('');
+      Swal.fire('Éxito', 'Servicio asignado correctamente', 'success');
     } catch (error) {
+      console.error(error);
       Swal.fire('Error', 'No se pudo guardar el servicio', 'error');
     }
   };
 
   const handleCambiarEstado = async (id, nuevoEstado) => {
     try {
-      const respuesta = await fetch(`${API}/${id}`, {
+      const respuesta = await fetch(`${API_SERVICIOS}/${id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: obtenerHeadersAuth(true),
         body: JSON.stringify({ estado: nuevoEstado })
       });
 
@@ -76,15 +108,21 @@ export default function AsignarServicios({ onNavigate }) {
       }
 
       setServicios((serviciosActuales) =>
-        serviciosActuales.map((servicioActual) => (
+        serviciosActuales.map((servicioActual) =>
           servicioActual.id === id
             ? { ...servicioActual, estado: nuevoEstado }
             : servicioActual
-        ))
+        )
       );
     } catch (error) {
+      console.error(error);
       Swal.fire('Error', 'No se pudo actualizar el estado', 'error');
     }
+  };
+
+  const logout = () => {
+    CerrarSesion();
+    navigate('/', { replace: true });
   };
 
   const pendientes = servicios.filter(s => s.estado === 'Pendiente').length;
@@ -92,9 +130,9 @@ export default function AsignarServicios({ onNavigate }) {
   const finalizados = servicios.filter(s => s.estado === 'Finalizado').length;
 
   return (
-        <div className="pantalla-servicios">
+    <div className="pantalla-servicios">
       <div className="encabezado">
-          <button type="button" onClick={() => onNavigate?.('home')}>Inicio</button>
+        <button type="button" onClick={logout}>Cerrar Sesión</button>
       </div>
 
       <div className="modulo">
@@ -142,10 +180,24 @@ export default function AsignarServicios({ onNavigate }) {
               value={trabajador}
               onChange={(e) => setTrabajador(e.target.value)}
             >
-              <option value="">Seleccionar trabajador</option>
-              <option value="trabajador 1">trabajador 1</option>
-              <option value="trabajador 2">trabajador 2</option>
-              <option value="trabajador 3">trabajador 3</option>
+              <option value="">
+                {trabajadoresRegistrados.length === 0
+                  ? 'No hay trabajadores registrados'
+                  : 'Seleccionar trabajador'}
+              </option>
+              {trabajadoresRegistrados.map((t) => {
+                const nombreCompleto =
+                  t.fullName ||
+                  `${t.nombre || t.firstName || ''} ${t.apellido || t.lastName || ''}`.trim() ||
+                  t.email ||
+                  t.correo;
+
+                return (
+                  <option key={t.id} value={nombreCompleto}>
+                    {nombreCompleto}
+                  </option>
+                );
+              })}
             </select>
 
             <input
@@ -154,7 +206,11 @@ export default function AsignarServicios({ onNavigate }) {
               onChange={(e) => setFecha(e.target.value)}
             />
 
-            <button className="asignar" onClick={handleAsignarServicio}>
+            <button
+              className="asignar"
+              onClick={handleAsignarServicio}
+              disabled={trabajadoresRegistrados.length === 0}
+            >
               Asignar Servicio
             </button>
           </div>
