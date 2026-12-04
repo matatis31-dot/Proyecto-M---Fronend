@@ -1,15 +1,7 @@
 .page-facturas {
-  --facturas-azul: #235f81;
-  --facturas-azul-claro: #3c9ec4;
-  --facturas-fondo: #f4f7fb;
-  --facturas-tarjeta: #ffffff;
-  --facturas-texto: #263746;
-  --facturas-texto-suave: #637584;
-  --facturas-borde: #d7e4ed;
-
   min-height: 100vh;
-  background: var(--facturas-fondo);
-  color: var(--facturas-texto);
+  background: transparent;
+  color: var(--text-main);
 }
 
 .page-facturas > .container-fluid {
@@ -19,23 +11,25 @@
 
 .page-facturas .encabezado {
   padding: 22px 26px !important;
-  color: #ffffff;
-  background: linear-gradient(120deg, var(--facturas-azul), var(--facturas-azul-claro));
-  border: 0;
+  color: var(--text-main);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-left: 5px solid var(--accent-primary);
   border-radius: 16px;
-  box-shadow: 0 8px 22px rgba(35, 95, 129, 0.18);
+  box-shadow: var(--shadow-card);
 }
 
 .page-facturas .encabezado h2 {
+  font-family: var(--fuente-subtitulos);
   margin: 0 0 6px;
-  color: #ffffff;
+  color: var(--text-main);
   font-size: clamp(1.45rem, 3vw, 1.9rem);
   font-weight: 700;
 }
 
 .page-facturas .encabezado h5 {
   margin: 0;
-  color: rgba(255, 255, 255, 0.88);
+  color: var(--text-muted);
   font-size: 1rem;
   font-weight: 400;
 }
@@ -47,12 +41,12 @@
 .page-facturas .contenedor-cards .card,
 .page-facturas .tabla-contenedor > .card {
   width: 100%;
-  color: var(--facturas-texto);
-  background: var(--facturas-tarjeta);
-  border: 1px solid var(--facturas-borde);
-  border-top: 4px solid var(--facturas-azul-claro);
-  border-radius: 14px;
-  box-shadow: 0 6px 18px rgba(35, 95, 129, 0.08);
+  color: var(--text-main);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-top: 3px solid var(--accent-secondary);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
 }
 
 .page-facturas .contenedor-cards .card {
@@ -61,28 +55,29 @@
 }
 
 .page-facturas .contenedor-cards span {
-  color: var(--facturas-texto-suave);
+  color: var(--text-muted);
   font-size: 0.95rem;
   font-weight: 600;
 }
 
 .page-facturas .contenedor-cards h2 {
+  font-family: var(--fuente-mono);
   margin: 8px 0 0;
-  color: var(--facturas-azul);
+  color: var(--accent-secondary);
   font-size: 1.75rem;
   font-weight: 700;
 }
 
 .page-facturas .contenedor-cards .text-success {
-  color: #21845b !important;
+  color: #10b981 !important;
 }
 
 .page-facturas .contenedor-cards .text-warning {
-  color: #a86a08 !important;
+  color: #f59e0b !important;
 }
 
 .page-facturas .contenedor-cards .text-info {
-  color: var(--facturas-azul-claro) !important;
+  color: var(--accent-secondary) !important;
 }
 
 .page-facturas .tabla-contenedor > .card {
@@ -95,124 +90,111 @@
 }
 
 .page-facturas .card-header h3.text-white {
-  color: var(--facturas-azul) !important;
+  font-family: var(--fuente-subtitulos);
+  color: var(--text-main) !important;
   font-size: 1.25rem;
   font-weight: 700;
 }
 
 .page-facturas .btn-registrar {
   color: #ffffff;
-  background: linear-gradient(120deg, var(--facturas-azul), var(--facturas-azul-claro));
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-primary-end));
   border: 0;
-  border-radius: 9px;
-  font-weight: 600;
-  box-shadow: 0 4px 10px rgba(35, 95, 129, 0.18);
-  transition: filter 0.2s ease, transform 0.2s ease;
+  border-radius: 10px;
+  font-weight: 700;
+  box-shadow: 0 6px 18px var(--accent-primary-glow);
+  transition: transform 0.2s ease;
 }
 
 .page-facturas .btn-registrar:hover {
   color: #ffffff;
-  filter: brightness(1.08);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 .page-facturas .input-dark {
-  color: var(--facturas-texto);
-  background: #ffffff;
-  border: 1px solid #c5d7e3;
-  border-radius: 9px;
+  color: var(--text-main) !important;
+  background: var(--bg-input) !important;
+  border: 1px solid var(--border-input) !important;
+  border-radius: 10px;
 }
 
 .page-facturas .input-dark::placeholder {
-  color: #7d8d99;
+  color: var(--text-muted);
 }
 
 .page-facturas .input-dark:focus {
-  color: var(--facturas-texto);
-  background: #ffffff;
-  border-color: var(--facturas-azul-claro);
-  box-shadow: 0 0 0 0.2rem rgba(60, 158, 196, 0.18);
+  border-color: var(--accent-secondary) !important;
+  box-shadow: 0 0 0 3px var(--accent-secondary-glow);
 }
 
 .page-facturas .table {
-  --bs-table-color: var(--facturas-texto);
-  --bs-table-bg: #ffffff;
-  --bs-table-border-color: #e3ebf1;
-  --bs-table-hover-color: var(--facturas-texto);
-  --bs-table-hover-bg: #edf7fb;
+  --bs-table-color: var(--text-main);
+  --bs-table-bg: transparent;
+  --bs-table-border-color: var(--border-subtle);
+  --bs-table-hover-color: var(--text-main);
+  --bs-table-hover-bg: var(--bg-hover);
   margin: 0;
   vertical-align: middle;
 }
 
 .page-facturas .table thead th {
+  font-family: var(--fuente-mono);
   padding: 13px 12px;
-  color: #ffffff;
-  background: var(--facturas-azul);
-  border-color: var(--facturas-azul);
-  font-size: 0.88rem;
-  font-weight: 600;
+  color: #00e5ff;
+  background: var(--bg-table-head);
+  border-color: var(--border-subtle);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  font-weight: 700;
   white-space: nowrap;
 }
 
 .page-facturas .table tbody td {
   padding: 12px;
-}
-
-.page-facturas .table tbody tr:last-child td {
-  border-bottom: 0;
+  color: var(--text-main);
 }
 
 .page-facturas .table .text-muted {
-  color: var(--facturas-texto-suave) !important;
+  color: var(--text-muted) !important;
 }
 
 .page-facturas .modal-content.text-bg-dark {
-  color: var(--facturas-texto) !important;
-  background: var(--facturas-tarjeta) !important;
-  border: 1px solid var(--facturas-borde) !important;
+  color: var(--text-main) !important;
+  background: var(--bg-card-solid) !important;
+  border: 1px solid var(--border-subtle) !important;
   border-radius: 16px;
-  box-shadow: 0 18px 50px rgba(22, 52, 72, 0.2);
+  box-shadow: var(--shadow-card);
 }
 
 .page-facturas .modal-header {
   color: #ffffff;
-  background: linear-gradient(120deg, var(--facturas-azul), var(--facturas-azul-claro));
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-primary-end));
   border-bottom: 0;
   border-radius: 15px 15px 0 0;
 }
 
-.page-facturas .modal-title {
-  font-weight: 700;
-}
-
 .page-facturas .modal-body,
 .page-facturas .modal-footer {
-  background: #ffffff;
-  border-color: var(--facturas-borde);
+  background: var(--bg-card-solid);
+  border-color: var(--border-subtle);
 }
 
 .page-facturas .modal-body .form-label {
-  color: var(--facturas-texto);
+  color: var(--text-secondary);
   font-size: 0.92rem;
   font-weight: 600;
 }
 
 .page-facturas .modal-footer .btn-secondary {
-  color: #425563;
-  background: #e9eff3;
-  border-color: #d7e1e8;
-}
-
-.page-facturas .modal-footer .btn-secondary:hover {
-  color: #263746;
-  background: #dce7ed;
+  color: var(--text-main);
+  background: var(--bg-subtle);
+  border-color: var(--border-input);
 }
 
 @media (max-width: 576px) {
   .page-facturas .card-header {
     align-items: stretch !important;
   }
-
   .page-facturas .card-header .btn-registrar {
     width: 100%;
   }
