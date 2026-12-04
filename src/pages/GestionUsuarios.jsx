@@ -362,6 +362,7 @@ function GestionUsuarios() {
                 <option value="ADMINISTRATIVO">ADMINISTRATIVO</option>
                 <option value="AUXILIAR">AUXILIAR</option>
                 <option value="MECANICO">MECANICO</option>
+                <option value="TRABAJADOR">TRABAJADOR</option>
               </select>
             </div>
 
@@ -423,6 +424,7 @@ function GestionUsuarios() {
                       <option value="ADMINISTRATIVO">ADMINISTRATIVO</option>
                       <option value="AUXILIAR">AUXILIAR</option>
                       <option value="MECANICO">MECANICO</option>
+                      <option value="TRABAJADOR">TRABAJADOR</option>
                     </select>
                   </td>
                   <td>

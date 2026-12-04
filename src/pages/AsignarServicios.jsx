@@ -81,17 +81,17 @@ export default function AsignarServicios() {
     void Promise.resolve().then(cargarDatos);
   }, [cargarDatos]);
 
-  const handleAsignarServicio = async () => {
-    if (!servicio || !descripcion || !trabajadorId || !fecha) {
+const handleAsignarServicio = async () => {
+    if (!servicio.trim() || !descripcion.trim() || !trabajadorId.trim() || !fecha) {
       Swal.fire('Campos incompletos', 'Complete todos los campos', 'warning');
       return;
     }
 
     const nuevoServicio = {
-      servicio,
-      descripcion,
-      trabajadorId: Number(trabajadorId),
-      fecha,
+      servicio: servicio.trim(),
+      descripcion: descripcion.trim(),
+      trabajador: trabajadorId.trim(),
+      fecha, // Formato YYYY-MM-DD del input type="date"
       estado: 'Pendiente'
     };
 
@@ -103,7 +103,9 @@ export default function AsignarServicios() {
       });
 
       if (!respuesta.ok) {
-        throw new Error('No se pudo guardar el servicio');
+        const errorData = await respuesta.json().catch(() => ({}));
+        console.error('Detalle error 400:', errorData);
+        throw new Error(errorData.message || errorData.error || `Error ${respuesta.status} al guardar el servicio`);
       }
 
       const servicioGuardado = await respuesta.json();
@@ -115,7 +117,7 @@ export default function AsignarServicios() {
       Swal.fire('Éxito', 'Servicio asignado correctamente', 'success');
     } catch (error) {
       console.error(error);
-      Swal.fire('Error', 'No se pudo guardar el servicio', 'error');
+      Swal.fire('Error', error.message, 'error');
     }
   };
 
