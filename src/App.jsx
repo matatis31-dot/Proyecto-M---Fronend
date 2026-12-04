@@ -14,11 +14,7 @@ import Pro_Calificacion from './pages/Pro_Calificacion.jsx';
 import AsignarServicios from './pages/AsignarServicios.jsx';
 import ProteccionPaginas from './components/RutasProtegidas.jsx';
 import Trabajador from './pages/trabajador.jsx';
-<<<<<<< HEAD
-import RecuperarContrasena from './pages/RecuperarContrasena.jsx';
-=======
 import RecuperarPassword from './pages/RecuperarPassword.jsx';
->>>>>>> 028f2e9a805f296431b5729f9516bdec063fada6
 import img1 from './assets/img1.png';
 import img2 from './assets/img2.png';
 import img3 from './assets/img3.png';
@@ -343,11 +339,7 @@ function Landing() {
                 <button type="submit" className="btn btn-ingresar w-100">Ingresar</button>
 
                 <div className="d-flex justify-content-between mt-3">
-<<<<<<< HEAD
-                  <a href="/recuperar-contrasena" className="link-login" onClick={abrirRecuperacion}>
-                    ¿Olvidaste tu contraseña?
-                  </a>
-=======
+
                   <Link
   to="/recuperar-password"
   className="link-login"
@@ -360,7 +352,6 @@ function Landing() {
 >
   ¿Olvidaste tu contraseña?
 </Link>
->>>>>>> 028f2e9a805f296431b5729f9516bdec063fada6
                 </div>
               </form>
               {mensaje && <p className="text-danger text-center mt-2">{mensaje}</p>}
