@@ -64,7 +64,7 @@ body.tema-claro {
 
 html, body, #root {
   min-height: 100vh !important;
-  background-color: #07090f !important;
+  background-color: var(--bg-void) !important;
   background-image:
     radial-gradient(circle at 12% 18%, rgba(255, 94, 26, 0.14) 0%, transparent 38%),
     radial-gradient(circle at 88% 80%, rgba(0, 229, 255, 0.11) 0%, transparent 40%),
@@ -411,6 +411,14 @@ body.tema-claro .formulario::before {
   background: linear-gradient(90deg, #1c1b18, #ff5e1a);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+/* Forzar fondo claro en la página principal de Taller Chaparro */
+body:has(.navbar-chaparro),
+body:has(.navbar-chaparro) #root {
+  background-color: #f4f4f9 !important;
+  background-image: none !important;
+  color: #333333 !important;
 }
 
 @media (max-width: 991px) {
