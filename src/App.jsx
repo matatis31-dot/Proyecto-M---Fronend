@@ -14,11 +14,7 @@ import Pro_Calificacion from './pages/Pro_Calificacion.jsx';
 import AsignarServicios from './pages/AsignarServicios.jsx';
 import ProteccionPaginas from './components/RutasProtegidas.jsx';
 import Trabajador from './pages/trabajador.jsx';
-<<<<<<< HEAD
-import RecuperarContrasena from './pages/RecuperarContrasena.jsx';
-=======
 import RecuperarPassword from './pages/RecuperarPassword.jsx';
->>>>>>> 028f2e9a805f296431b5729f9516bdec063fada6
 import img1 from './assets/img1.png';
 import img2 from './assets/img2.png';
 import img3 from './assets/img3.png';
@@ -343,24 +339,7 @@ function Landing() {
                 <button type="submit" className="btn btn-ingresar w-100">Ingresar</button>
 
                 <div className="d-flex justify-content-between mt-3">
-<<<<<<< HEAD
-                  <a href="/recuperar-contrasena" className="link-login" onClick={abrirRecuperacion}>
-                    ¿Olvidaste tu contraseña?
-                  </a>
-=======
-                  <Link
-  to="/recuperar-password"
-  className="link-login"
-  onClick={() => {
-    document.body.classList.remove('modal-open');
-    document.querySelectorAll('.modal-backdrop').forEach((el) => el.remove());
-    document.body.style.overflow = 'unset';
-    document.body.style.paddingRight = '';
-  }}
->
-  ¿Olvidaste tu contraseña?
-</Link>
->>>>>>> 028f2e9a805f296431b5729f9516bdec063fada6
+
                 </div>
               </form>
               {mensaje && <p className="text-danger text-center mt-2">{mensaje}</p>}
@@ -536,7 +515,7 @@ function App() {
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
-      <Route path="/recuperar-contrasena" element={<RecuperarContrasena />} />
+      <Route path="/recuperar-contrasena" element={<RecuperarPassword />} />
 
 <Route
         path="/Inicio"
