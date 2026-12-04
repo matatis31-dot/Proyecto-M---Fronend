@@ -54,7 +54,6 @@ function GestionClientes() {
         try {
             const resp = await axios.get(API_CLIENTES, obtenerConfigAuth());
             const listaClientes = Array.isArray(resp.data) ? resp.data : [];
-            setClientes(listaClientes);
 
             const filas = [];
             for (const c of listaClientes) {
@@ -69,14 +68,24 @@ function GestionClientes() {
                     }
                 }
             }
-            setFilasTabla(filas);
+            return { listaClientes, filas };
         } catch (error) {
             console.error("Error al cargar clientes desde el backend:", error);
+            return null;
         }
     }, [obtenerConfigAuth]);
 
     useEffect(() => {
-        obtenerDatos();
+        let activo = true;
+        obtenerDatos().then(datos => {
+            if (!activo || !datos) return;
+            setClientes(datos.listaClientes);
+            setFilasTabla(datos.filas);
+        });
+
+        return () => {
+            activo = false;
+        };
     }, [obtenerDatos]);
 
     const filasFiltradas = useMemo(() => {
