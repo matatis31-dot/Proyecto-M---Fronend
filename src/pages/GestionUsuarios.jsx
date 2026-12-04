@@ -7,6 +7,7 @@ import {
   crearUsuario,
 } from '../services/usuarioService';
 import NavbarJefe from '../components/NavbarJefe';
+import '../css/GestionUsuarios.css';
 
 const ESTADO_INICIAL_USUARIO = {
   firstName: '',

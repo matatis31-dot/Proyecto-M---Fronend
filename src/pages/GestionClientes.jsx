@@ -1,9 +1,10 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import axios from 'axios';
 import Swal from 'sweetalert2';
 import logoImg from '../assets/logo.png';
 import supraImg from '../assets/hero.png';
 import { useNavigate } from 'react-router-dom';
+import NavbarJefe from '../components/NavbarJefe';
 import '../css/Clientes.css';
 import { CerrarSesion } from '../utils/CerrarSesion.js';
 
@@ -35,18 +36,20 @@ const EstadoInicialForm = {
 function GestionClientes() {
     const [clientes, setClientes] = useState([]);
     const [filasTabla, setFilasTabla] = useState([]);
+    const [busqueda, setBusqueda] = useState('');
     const [formData, setFormData] = useState(EstadoInicialForm);
     const [mostrarModal, setMostrarModal] = useState(false);
     const [clienteExistenteBloqueado, setClienteExistenteBloqueado] = useState(null);
     const [carga, setCarga] = useState(false);
     const navigate = useNavigate();
 
+    const esJefe = sessionStorage.getItem('role') === 'SUPER_ADMIN';
+
     const obtenerConfigAuth = useCallback(() => {
         const token = sessionStorage.getItem('token');
         return token ? { headers: { Authorization: `Bearer ${token}` } } : {};
     }, []);
 
-    // Cargar clientes (con sus vehículos anidados) desde Spring Boot
     const obtenerDatos = useCallback(async () => {
         try {
             const resp = await axios.get(API_CLIENTES, obtenerConfigAuth());
@@ -73,9 +76,20 @@ function GestionClientes() {
     }, [obtenerConfigAuth]);
 
     useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         obtenerDatos();
     }, [obtenerDatos]);
+
+    const filasFiltradas = useMemo(() => {
+        const q = busqueda.trim().toLowerCase();
+        if (!q) return filasTabla;
+        return filasTabla.filter(({ cliente, vehiculo }) => {
+            const nom = `${cliente.nombre || ''} ${cliente.apellido || ''}`.toLowerCase();
+            const ced = String(cliente.cedula || '').toLowerCase();
+            const pla = String(vehiculo.placa || '').toLowerCase();
+            const mar = String(vehiculo.marca || '').toLowerCase();
+            return nom.includes(q) || ced.includes(q) || pla.includes(q) || mar.includes(q);
+        });
+    }, [filasTabla, busqueda]);
 
     const handleChange = (e) => {
         const { id, value } = e.target;
@@ -153,7 +167,6 @@ function GestionClientes() {
 
         const placaNormalizada = formData.placa ? formData.placa.trim().toUpperCase() : '';
 
-        // Validar si la placa ya existe en otro vehículo registrado
         const existePlaca = filasTabla.some(
             ({ vehiculo }) =>
                 vehiculo &&
@@ -192,14 +205,18 @@ function GestionClientes() {
                 Swal.fire({
                     title: "Registro Guardado",
                     text: "Cliente y vehículo registrados correctamente.",
-                    iconHtml: ICONO_EXITO_SVG
+                    iconHtml: ICONO_EXITO_SVG,
+                    background: '#101624',
+                    color: '#f1f5f9'
                 });
             } else {
                 await axios.put(`${API_CLIENTES}/${formData.id}`, payload, config);
                 Swal.fire({
                     title: "Registro Actualizado",
                     text: "Datos actualizados correctamente.",
-                    iconHtml: ICONO_EXITO_SVG
+                    iconHtml: ICONO_EXITO_SVG,
+                    background: '#101624',
+                    color: '#f1f5f9'
                 });
             }
 
@@ -222,7 +239,9 @@ function GestionClientes() {
             icon: "warning",
             showCancelButton: true,
             confirmButtonText: "Sí, eliminar",
-            cancelButtonText: "Cancelar"
+            cancelButtonText: "Cancelar",
+            background: '#101624',
+            color: '#f1f5f9'
         });
 
         if (!confirmacion.isConfirmed) return;
@@ -246,7 +265,9 @@ function GestionClientes() {
             Swal.fire({
                 title: "Eliminado",
                 text: "El registro fue eliminado.",
-                iconHtml: ICONO_EXITO_SVG
+                iconHtml: ICONO_EXITO_SVG,
+                background: '#101624',
+                color: '#f1f5f9'
             });
             await obtenerDatos();
         } catch (error) {
@@ -263,349 +284,282 @@ function GestionClientes() {
     }
 
     return (
-        <div className="dashboard-layout d-flex flex-column min-vh-100">
-            {/* Estilos integrados para convertir el menú lateral en barra superior */}
-            <style>{`
-                .navbar-superior-taller {
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: center;
-                    flex-wrap: wrap;
-                    gap: 1rem;
-                    padding: 0.85rem 1.75rem;
-                    background: rgba(10, 88, 119, 0.95);
-                    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-                    position: sticky;
-                    top: 0;
-                    z-index: 1000;
-                }
+        <div className="d-flex flex-column min-vh-100">
+            {/* BARRA SUPERIOR: Usa NavbarJefe si es SUPER_ADMIN, o barra de cliente */}
+            {esJefe ? (
+                <NavbarJefe />
+            ) : (
+                <header className="navbar-clientes-pro">
+                    <div className="navbar-clientes-logo">
+                        <img src={logoImg} alt="Logo Taller" />
+                        <div>
+                            <h2>TALLER CHAPARRO</h2>
+                            <p>Gestión de Clientes &amp; Vehículos</p>
+                        </div>
+                    </div>
 
-                .navbar-superior-logo {
-                    display: flex;
-                    align-items: center;
-                    gap: 0.85rem;
-                }
+                    <div className="navbar-clientes-acciones">
+                        <button
+                            type="button"
+                            className="btn-cerrar-sesion-pro"
+                            onClick={logout}
+                        >
+                            <i className="fa-solid fa-right-from-bracket me-1"></i> Cerrar Sesión
+                        </button>
+                    </div>
+                </header>
+            )}
 
-                .navbar-superior-logo img {
-                    height: 44px;
-                    width: auto;
-                    object-fit: contain;
-                }
-
-                .navbar-superior-logo h2 {
-                    margin: 0;
-                    font-size: 1.2rem;
-                    font-weight: 700;
-                    color: #ffffff;
-                }
-
-                .navbar-superior-logo p {
-                    margin: 0;
-                    font-size: 0.8rem;
-                    color: #9ca3af;
-                }
-
-                .navbar-superior-menu {
-                    display: flex;
-                    align-items: center;
-                    gap: 1rem;
-                    flex-wrap: wrap;
-                }
-
-                .navbar-superior-menu a {
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 0.5rem;
-                    padding: 0.5rem 1rem;
-                    border-radius: 6px;
-                    text-decoration: none;
-                    color: #e5e7eb;
-                    font-weight: 500;
-                    transition: background 0.2s ease;
-                }
-
-                .navbar-superior-menu a.active,
-                .navbar-superior-menu a:hover {
-                    background: rgba(255, 255, 255, 0.1);
-                    color: #ffffff;
-                }
-
-                .navbar-superior-menu .btn-cerrar-sesion {
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 0.5rem;
-                    padding: 0.5rem 1rem;
-                    margin: 0;
-                    width: auto;
-                }
-
-                .dashboard-main-full {
-                    width: 100%;
-                    margin-left: 0 !important;
-                    flex: 1;
-                }
-            `}</style>
-
-            {/* BARRA SUPERIOR (Reemplaza el sidebar lateral) */}
-            <header className="navbar-superior-taller">
-                <div className="navbar-superior-logo">
-                    <img src={logoImg} alt="Logo Taller" />
+            {/* CONTENIDO PRINCIPAL */}
+            <main className="clientes-page-wrap">
+                <section className="clientes-hero">
                     <div>
-                        <h2>Taller De Betancourt</h2>
-                        <p>Gestión de Clientes</p>
+                        <span className="clientes-hero-tag">Directorio Automotriz · Taller Chaparro</span>
+                        <h1>GESTIÓN Y REGISTRO DE CLIENTES</h1>
+                        <p>Control de propietarios, placas activas y flota vehicular del taller.</p>
                     </div>
-                </div>
+                    <img src={supraImg} className="carro" alt="Vehículo decorativo" />
+                </section>
 
-                <nav className="navbar-superior-menu">
-                    <a href="#gestion-clientes" className="active">
-                        <i className="fa-regular fa-user"></i>
-                        <span>Gestión Clientes</span>
-                    </a>
-                    <button
-                        type="button"
-                        className="btn-cerrar-sesion"
-                        onClick={logout}
-                        title="Cerrar Sesión"
-                    >
-                        <i className="fa-solid fa-right-from-bracket"></i>
-                        <span>Cerrar Sesión</span>
-                    </button>
-                </nav>
-            </header>
-
-            {/* CONTENIDO PRINCIPAL A ANCHO COMPLETO */}
-            <main className="dashboard-main dashboard-main-full">
-                <div className="topbar">
-                    <div>
-                        <p>Bienvenido</p>
+                <section className="clientes-kpis">
+                    <div className="cliente-kpi-card">
+                        <div className="cliente-kpi-label">Clientes Registrados</div>
+                        <div className="cliente-kpi-val">{clientes.length}</div>
                     </div>
-                    <div className="inventario-info">
-                        <i className="fa-regular fa-user"></i>
-                        <span>Gestión de Clientes</span>
+                    <div className="cliente-kpi-card kpi-naranja">
+                        <div className="cliente-kpi-label">Vehículos Activos</div>
+                        <div className="cliente-kpi-val">{filasTabla.length}</div>
                     </div>
-                </div>
+                    <div className="cliente-kpi-card kpi-verde">
+                        <div className="cliente-kpi-label">Resultados Visibles</div>
+                        <div className="cliente-kpi-val">{filasFiltradas.length}</div>
+                    </div>
+                </section>
 
                 <div className="contenedor-principal">
-                    <div className="header mb-4 d-flex justify-content-between align-items-center">
-                        <div>
-                            <h2>Gestión y Registro de Clientes</h2>
-                        </div>
-                        <img src={supraImg} className="carro" alt="Vehículo decorativo" />
-                    </div>
+                    <div className="cabecera-tabla">
+                        <h2>Clientes y Vehículos</h2>
 
-                    <section className="panel tabla">
-                        <div className="cabecera-tabla d-flex justify-content-between align-items-center mb-3">
-                            <div>
-                                <h2>Clientes y Vehículos</h2>
-                            </div>
+                        <div className="d-flex flex-wrap align-items-center gap-2">
+                            <input
+                                type="text"
+                                className="buscador-clientes"
+                                placeholder="Buscar placa, cédula o propietario..."
+                                value={busqueda}
+                                onChange={(e) => setBusqueda(e.target.value)}
+                            />
                             <button className="btn btn-taller" onClick={abrirNuevoRegistro} disabled={carga}>
-                                <i className="fa-solid fa-plus"></i> Nuevo Cliente / Vehículo
+                                <i className="fa-solid fa-plus me-1"></i> Nuevo Cliente / Vehículo
                             </button>
                         </div>
+                    </div>
 
-                        <div className="table-responsive">
-                            <table id="tablaUsuarios" className="table align-middle table-dark table-hover">
-                                <thead>
+                    <div className="table-responsive">
+                        <table id="tablaUsuarios" className="table align-middle table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Cédula</th>
+                                    <th>Propietario</th>
+                                    <th>Teléfono / Correo</th>
+                                    <th>Vehículo</th>
+                                    <th>Placa</th>
+                                    <th>Detalles Vehículo</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {filasFiltradas.length === 0 ? (
                                     <tr>
-                                        <th>Cédula</th>
-                                        <th>Propietario</th>
-                                        <th>Teléfono / Correo</th>
-                                        <th>Vehículo</th>
-                                        <th>Placa</th>
-                                        <th>Detalles Vehículo</th>
-                                        <th>Acciones</th>
+                                        <td colSpan="7" className="text-center text-muted py-4">
+                                            No hay vehículos registrados que coincidan.
+                                        </td>
                                     </tr>
-                                </thead>
-                                <tbody>
-                                    {filasTabla.length === 0 ? (
-                                        <tr>
-                                            <td colSpan="7" className="text-center text-muted py-4">
-                                                No hay vehículos registrados en el sistema.
+                                ) : (
+                                    filasFiltradas.map(({ key, cliente, vehiculo }) => (
+                                        <tr key={key}>
+                                            <td>
+                                                <span className="badge bg-dark border border-secondary font-monospace">
+                                                    {cliente.cedula || 'N/A'}
+                                                </span>
+                                            </td>
+                                            <td className="fw-semibold">{cliente.nombre} {cliente.apellido}</td>
+                                            <td>
+                                                <div className="small">
+                                                    <i className="fa-solid fa-phone text-info me-1"></i> {cliente.telefono}
+                                                </div>
+                                                <div className="small text-secondary">
+                                                    <i className="fa-solid fa-envelope text-warning me-1"></i> {cliente.correo}
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span className="badge bg-info text-dark fw-bold">
+                                                    {vehiculo.tipoVehiculo}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span className="placa-badge">
+                                                    {vehiculo.placa ? vehiculo.placa.toUpperCase() : ''}
+                                                </span>
+                                            </td>
+                                            <td className="small">
+                                                {vehiculo.marca} {vehiculo.modelo} ({vehiculo.color})
+                                            </td>
+                                            <td>
+                                                <button className="btn btn-sm btn-outline-info me-1" onClick={() => abrirEdicion(cliente, vehiculo)} disabled={carga}>
+                                                    <i className="fa-solid fa-pen"></i>
+                                                </button>
+                                                <button className="btn btn-sm btn-outline-danger" onClick={() => eliminarRegistro(cliente, vehiculo)} disabled={carga}>
+                                                    <i className="fa-solid fa-trash"></i>
+                                                </button>
                                             </td>
                                         </tr>
-                                    ) : (
-                                        filasTabla.map(({ key, cliente, vehiculo }) => (
-                                            <tr key={key}>
-                                                <td>
-                                                    <span className="badge bg-dark text-white-50 font-monospace">
-                                                        {cliente.cedula || 'N/A'}
-                                                    </span>
-                                                </td>
-                                                <td>{cliente.nombre} {cliente.apellido}</td>
-                                                <td>
-                                                    <div className="small">
-                                                        <i className="fa-solid fa-phone text-muted me-1"></i> {cliente.telefono}
-                                                    </div>
-                                                    <div className="small correo-tabla">
-                                                        <i className="fa-solid fa-envelope me-1"></i> {cliente.correo}
-                                                    </div>
-                                                </td>
-                                                <td><span className="badge bg-secondary">{vehiculo.tipoVehiculo}</span></td>
-                                                <td>
-                                                    <span className="badge bg-warning text-dark font-monospace" style={{ letterSpacing: '1px' }}>
-                                                        {vehiculo.placa ? vehiculo.placa.toUpperCase() : ''}
-                                                    </span>
-                                                </td>
-                                                <td className="small text-white-50">
-                                                    {vehiculo.marca} {vehiculo.modelo} ({vehiculo.color})
-                                                </td>
-                                                <td>
-                                                    <button className="btn btn-sm btn-outline-info me-1" onClick={() => abrirEdicion(cliente, vehiculo)} disabled={carga}>
-                                                        <i className="fa-solid fa-pen"></i>
-                                                    </button>
-                                                    <button className="btn btn-sm btn-outline-danger" onClick={() => eliminarRegistro(cliente, vehiculo)} disabled={carga}>
-                                                        <i className="fa-solid fa-trash"></i>
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                        ))
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
-                    </section>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
 
-                    {mostrarModal && (
-                        <div className="modal fade show d-block" style={{ backgroundColor: 'rgba(0,0,0,0.7)' }} tabIndex="-1">
-                            <div className="modal-dialog modal-dialog-centered modal-lg-custom">
-                                <div className="modal-content">
-                                    <div className="modal-header border-0">
-                                        <h2 className="modal-title w-100 text-center">
-                                            {formData.id ? "Modificar Registro" : "Nuevo Registro de Cliente / Vehículo"}
-                                        </h2>
-                                        <button type="button" className="btn-close" onClick={cerrarModal}></button>
-                                    </div>
+                {mostrarModal && (
+                    <div className="modal fade show d-block" style={{ backgroundColor: 'rgba(0,0,0,0.78)' }} tabIndex="-1">
+                        <div className="modal-dialog modal-dialog-centered modal-lg">
+                            <div className="modal-content">
+                                <div className="modal-header">
+                                    <h4 className="modal-title w-100 text-center fw-bold">
+                                        {formData.id ? "Modificar Registro" : "Nuevo Registro de Cliente / Vehículo"}
+                                    </h4>
+                                    <button type="button" className="btn-close" onClick={cerrarModal}></button>
+                                </div>
 
-                                    <div className="modal-body">
-                                        <form onSubmit={guardarCliente}>
-                                            <div className="row">
-                                                <div className="col-md-6 mb-3">
-                                                    <div className="seccion-titulo-modal">Datos del propietario</div>
+                                <div className="modal-body p-4">
+                                    <form onSubmit={guardarCliente}>
+                                        <div className="row">
+                                            <div className="col-md-6 mb-3">
+                                                <div className="seccion-titulo-modal">Datos del propietario</div>
 
-                                                    <div className="mb-3">
-                                                        <label className="form-label text-white-50">Cédula:</label>
-                                                        <input
-                                                            type="number"
-                                                            id="cedula"
-                                                            className="form-control"
-                                                            placeholder="Cédula de ciudadanía"
-                                                            value={formData.cedula}
-                                                            onChange={handleChange}
-                                                            required
-                                                        />
-                                                    </div>
-
-                                                    {clienteExistenteBloqueado && (
-                                                        <div className="alert alert-info py-2 small mb-3">
-                                                            <i className="fa-solid fa-circle-info me-1"></i>
-                                                            Cliente existente detectado. Sus datos serán autocompletados.
-                                                        </div>
-                                                    )}
-
-                                                    <div className="mb-3">
-                                                        <label className="form-label text-white-50">Nombre:</label>
-                                                        <input
-                                                            type="text"
-                                                            id="nombre"
-                                                            className="form-control"
-                                                            placeholder="Nombres"
-                                                            value={formData.nombre}
-                                                            onChange={handleChange}
-                                                            disabled={clienteExistenteBloqueado !== null}
-                                                            required
-                                                        />
-                                                    </div>
-                                                    <div className="mb-3">
-                                                        <label className="form-label text-white-50">Apellido:</label>
-                                                        <input
-                                                            type="text"
-                                                            id="apellido"
-                                                            className="form-control"
-                                                            placeholder="Apellidos"
-                                                            value={formData.apellido}
-                                                            onChange={handleChange}
-                                                            disabled={clienteExistenteBloqueado !== null}
-                                                            required
-                                                        />
-                                                    </div>
-                                                    <div className="mb-3">
-                                                        <label className="form-label text-white-50">Teléfono:</label>
-                                                        <input
-                                                            type="tel"
-                                                            id="telefono"
-                                                            className="form-control"
-                                                            placeholder="Número de celular"
-                                                            value={formData.telefono}
-                                                            onChange={handleChange}
-                                                            disabled={clienteExistenteBloqueado !== null}
-                                                            required
-                                                        />
-                                                    </div>
-                                                    <div className="mb-3">
-                                                        <label className="form-label text-white-50">Correo Electrónico:</label>
-                                                        <input
-                                                            type="email"
-                                                            id="correo"
-                                                            className="form-control"
-                                                            placeholder="correo@ejemplo.com"
-                                                            value={formData.correo}
-                                                            onChange={handleChange}
-                                                            disabled={clienteExistenteBloqueado !== null}
-                                                            required
-                                                        />
-                                                    </div>
+                                                <div className="mb-3">
+                                                    <label className="form-label">Cédula:</label>
+                                                    <input
+                                                        type="number"
+                                                        id="cedula"
+                                                        className="form-control"
+                                                        placeholder="Cédula de ciudadanía"
+                                                        value={formData.cedula}
+                                                        onChange={handleChange}
+                                                        required
+                                                    />
                                                 </div>
 
-                                                <div className="col-md-6 mb-3">
-                                                    <div className="seccion-titulo-modal">Datos del vehículo</div>
+                                                {clienteExistenteBloqueado && (
+                                                    <div className="alert alert-info py-2 small mb-3">
+                                                        <i className="fa-solid fa-circle-info me-1"></i>
+                                                        Cliente existente detectado. Sus datos serán autocompletados.
+                                                    </div>
+                                                )}
 
-                                                    <div className="mb-3">
-                                                        <label className="form-label text-white-50">Tipo de vehículo:</label>
-                                                        <select id="tipoVehiculo" className="form-select" value={formData.tipoVehiculo} onChange={handleChange} required>
-                                                            <option value="">Seleccione un tipo</option>
-                                                            <option value="Automóvil">Automóvil</option>
-                                                            <option value="Camioneta">Camioneta</option>
-                                                            <option value="Motocicleta">Motocicleta</option>
-                                                            <option value="Camión">Camión</option>
-                                                        </select>
-                                                    </div>
-                                                    <div className="mb-3">
-                                                        <label className="form-label text-white-50">Placa:</label>
-                                                        <input type="text" id="placa" className="form-control" placeholder="Ej: ABC123" value={formData.placa} onChange={handleChange} required />
-                                                    </div>
-                                                    <div className="mb-3">
-                                                        <label className="form-label text-white-50">Marca:</label>
-                                                        <input type="text" id="marca" className="form-control" placeholder="Ej: Chevrolet" value={formData.marca} onChange={handleChange} required />
-                                                    </div>
-                                                    <div className="mb-3">
-                                                        <label className="form-label text-white-50">Modelo:</label>
-                                                        <input type="text" id="modelo" className="form-control" placeholder="Ej: 2024" value={formData.modelo} onChange={handleChange} required />
-                                                    </div>
-                                                    <div className="mb-3">
-                                                        <label className="form-label text-white-50">Color:</label>
-                                                        <input type="text" id="color" className="form-control" placeholder="Ej: Negro" value={formData.color} onChange={handleChange} required />
-                                                    </div>
+                                                <div className="mb-3">
+                                                    <label className="form-label">Nombre:</label>
+                                                    <input
+                                                        type="text"
+                                                        id="nombre"
+                                                        className="form-control"
+                                                        placeholder="Nombres"
+                                                        value={formData.nombre}
+                                                        onChange={handleChange}
+                                                        disabled={clienteExistenteBloqueado !== null}
+                                                        required
+                                                    />
+                                                </div>
+                                                <div className="mb-3">
+                                                    <label className="form-label">Apellido:</label>
+                                                    <input
+                                                        type="text"
+                                                        id="apellido"
+                                                        className="form-control"
+                                                        placeholder="Apellidos"
+                                                        value={formData.apellido}
+                                                        onChange={handleChange}
+                                                        disabled={clienteExistenteBloqueado !== null}
+                                                        required
+                                                    />
+                                                </div>
+                                                <div className="mb-3">
+                                                    <label className="form-label">Teléfono:</label>
+                                                    <input
+                                                        type="tel"
+                                                        id="telefono"
+                                                        className="form-control"
+                                                        placeholder="Número de celular"
+                                                        value={formData.telefono}
+                                                        onChange={handleChange}
+                                                        disabled={clienteExistenteBloqueado !== null}
+                                                        required
+                                                    />
+                                                </div>
+                                                <div className="mb-3">
+                                                    <label className="form-label">Correo Electrónico:</label>
+                                                    <input
+                                                        type="email"
+                                                        id="correo"
+                                                        className="form-control"
+                                                        placeholder="correo@ejemplo.com"
+                                                        value={formData.correo}
+                                                        onChange={handleChange}
+                                                        disabled={clienteExistenteBloqueado !== null}
+                                                        required
+                                                    />
                                                 </div>
                                             </div>
 
-                                            <div className="row mt-3">
-                                                <div className="col-12">
-                                                    <button type="submit" className="btn btn-taller w-100 py-2" disabled={carga}>
-                                                        {carga
-                                                            ? "Guardando..."
-                                                            : formData.id
-                                                                ? "Actualizar Cambios"
-                                                                : (clienteExistenteBloqueado ? "Asociar Nuevo Vehículo" : "Guardar Registro")}
-                                                    </button>
+                                            <div className="col-md-6 mb-3">
+                                                <div className="seccion-titulo-modal">Datos del vehículo</div>
+
+                                                <div className="mb-3">
+                                                    <label className="form-label">Tipo de vehículo:</label>
+                                                    <select id="tipoVehiculo" className="form-select" value={formData.tipoVehiculo} onChange={handleChange} required>
+                                                        <option value="">Seleccione un tipo</option>
+                                                        <option value="Automóvil">Automóvil</option>
+                                                        <option value="Camioneta">Camioneta</option>
+                                                        <option value="Motocicleta">Motocicleta</option>
+                                                        <option value="Camión">Camión</option>
+                                                    </select>
+                                                </div>
+                                                <div className="mb-3">
+                                                    <label className="form-label">Placa:</label>
+                                                    <input type="text" id="placa" className="form-control" placeholder="Ej: ABC123" value={formData.placa} onChange={handleChange} required />
+                                                </div>
+                                                <div className="mb-3">
+                                                    <label className="form-label">Marca:</label>
+                                                    <input type="text" id="marca" className="form-control" placeholder="Ej: Chevrolet" value={formData.marca} onChange={handleChange} required />
+                                                </div>
+                                                <div className="mb-3">
+                                                    <label className="form-label">Modelo:</label>
+                                                    <input type="text" id="modelo" className="form-control" placeholder="Ej: 2024" value={formData.modelo} onChange={handleChange} required />
+                                                </div>
+                                                <div className="mb-3">
+                                                    <label className="form-label">Color:</label>
+                                                    <input type="text" id="color" className="form-control" placeholder="Ej: Negro" value={formData.color} onChange={handleChange} required />
                                                 </div>
                                             </div>
-                                        </form>
-                                    </div>
+                                        </div>
+
+                                        <div className="row mt-3">
+                                            <div className="col-12">
+                                                <button type="submit" className="btn btn-taller w-100 py-2" disabled={carga}>
+                                                    {carga
+                                                        ? "Guardando..."
+                                                        : formData.id
+                                                            ? "Actualizar Cambios"
+                                                            : (clienteExistenteBloqueado ? "Asociar Nuevo Vehículo" : "Guardar Registro")}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </form>
                                 </div>
                             </div>
                         </div>
-                    )}
-                </div>
+                    </div>
+                )}
             </main>
         </div>
     );

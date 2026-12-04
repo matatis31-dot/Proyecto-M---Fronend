@@ -1,108 +1,180 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap');
+
+/* =========================================================
+   INICIO JEFE — TABLERO DE ESTADO DE PEDIDOS (CYBER-GARAGE)
+   ========================================================= */
+.contenido {
+  animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .tabla-pedidos-container {
-    max-width: 950px;
-    margin: 20px auto;
-    background-color: #ffffff;
-    border-radius: 14px;
-    padding: 25px;
-    border: 1px solid #d0e4ee;
-    border-top: 5px solid #3c9ec4;
-    box-shadow: 0 6px 18px rgba(35, 95, 129, 0.1);
-    overflow-x: auto !important;
-    width: 100%;
+  max-width: 1180px;
+  margin: 16px auto 40px;
+  background: rgba(14, 19, 31, 0.85);
+  backdrop-filter: blur(18px);
+  border-radius: 20px;
+  padding: 28px 30px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 3px solid #ff5e1a;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(255, 94, 26, 0.08);
+  overflow-x: auto !important;
+  width: 100%;
+  position: relative;
 }
 
 .tabla-pedidos-container h2 {
-    color: #235f81;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.85rem;
+  letter-spacing: -0.5px;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.tabla-pedidos-container h2::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff5e1a;
+  box-shadow: 0 0 12px #ff5e1a;
+  animation: pulseDot 1.8s infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.45); opacity: 0.55; }
 }
 
 .encabezado-tabla {
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    background-color: #235f81;
-    color: #ffffff;
-    padding: 12px 8px;
-    border-radius: 8px;
-    min-width: 650px !important;
-    white-space: nowrap !important;
-    display: flex !important;
-    flex-wrap: nowrap !important;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  background: linear-gradient(90deg, #161f33 0%, #1d2842 100%);
+  color: #00e5ff;
+  padding: 14px 12px !important;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 229, 255, 0.18);
+  min-width: 720px !important;
+  white-space: nowrap !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
 }
 
 .fila-pedido {
-    font-size: 0.875rem;
-    color: #333333;
-    border-bottom: 1px solid #e6eff4;
-    transition: background-color 0.2s ease;
-    min-width: 650px !important;
-    white-space: nowrap !important;
-    display: flex !important;
-    flex-wrap: nowrap !important;
+  font-size: 0.9rem;
+  color: #e2e8f0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-left: 3px solid transparent;
+  border-radius: 10px;
+  padding: 12px 10px !important;
+  margin-top: 6px;
+  transition: all 0.22s ease;
+  min-width: 720px !important;
+  white-space: nowrap !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
 }
 
 .fila-pedido:hover {
-    background-color: #eaf6fa;
+  background: rgba(255, 94, 26, 0.08);
+  border-left-color: #ff5e1a;
+  transform: translateX(4px);
 }
 
 .encabezado-tabla > *,
 .fila-pedido > * {
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.fila-pedido > div:first-child {
+  font-family: 'JetBrains Mono', monospace;
+  color: #00e5ff;
 }
 
 .badge-estado {
-    padding: 4px 10px;
-    border-radius: 20px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    display: inline-block;
-    text-align: center;
-    min-width: 80px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 96px;
 }
 
 .badge-pendiente {
-    background-color: #e9ecef;
-    color: #495057;
-    border: 1px solid #ced4da;
+  background: rgba(245, 158, 11, 0.14);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.18);
 }
 
 .badge-recibido {
-    background-color: #d1e7dd;
-    color: #0f5132;
-    border: 1px solid #badbcc;
+  background: rgba(16, 185, 129, 0.14);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.4);
 }
 
 .badge-cancelado {
-    background-color: #f8d7da;
-    color: #842029;
-    border: 1px solid #f5c2c7;
+  background: rgba(239, 68, 68, 0.14);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.4);
 }
 
 .btn-micro {
-    font-size: 0.75rem;
-    padding: 2px 10px;
-    border-radius: 6px;
-    font-weight: 600;
+  font-size: 0.74rem;
+  padding: 5px 11px;
+  border-radius: 8px;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+
+.btn-micro.btn-outline-success {
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.45);
+}
+.btn-micro.btn-outline-success:hover:not(:disabled) {
+  background: #10b981;
+  color: #041e15;
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.45);
+}
+
+.btn-micro.btn-outline-danger {
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.45);
+}
+.btn-micro.btn-outline-danger:hover:not(:disabled) {
+  background: #ef4444;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.45);
+}
+
+.btn-micro:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
 }
 
 @media (max-width: 768px) {
-    .tabla-pedidos-container {
-        padding: 12px;
-        margin: 10px auto;
-    }
-
-    .encabezado-tabla,
-    .fila-pedido {
-        font-size: 0.75rem;
-    }
-
-    .badge-estado {
-        padding: 3px 6px;
-        min-width: 65px;
-    }
-
-    .btn-micro {
-        padding: 2px 6px;
-    }
+  .tabla-pedidos-container {
+    padding: 16px;
+    margin: 10px auto;
+  }
+  .encabezado-tabla,
+  .fila-pedido {
+    font-size: 0.78rem;
+  }
 }
