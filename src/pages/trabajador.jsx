@@ -65,14 +65,15 @@ function Trabajador() {
       });
 
       if (!respuesta.ok) {
-        throw new Error("Error al consultar trabajos asignados");
+        const error = await respuesta.json();
+        throw new Error(error.mensaje || error.detail || `HTTP ${respuesta.status}`);
       }
 
       const datos = await respuesta.json();
       setServicios(Array.isArray(datos) ? datos : []);
     } catch (error) {
       console.error(error);
-      Swal.fire("Error", "No se pudieron cargar tus servicios asignados", "error");
+      Swal.fire("Error", `No se pudieron cargar tus servicios asignados: ${error.message}`, "error");
     }
   }, [obtenerHeadersAuth]);
 
@@ -90,7 +91,8 @@ function Trabajador() {
       });
 
       if (!respuesta.ok) {
-        throw new Error("No se pudo actualizar el estado");
+        const error = await respuesta.json();
+        throw new Error(error.mensaje || error.detail || `HTTP ${respuesta.status}`);
       }
 
       setServicios((prev) =>
@@ -100,7 +102,7 @@ function Trabajador() {
       Swal.fire("Actualizado", `Estado cambiado a ${nuevoEstado}`, "success");
     } catch (error) {
       console.error(error);
-      Swal.fire("Error", "No se pudo actualizar el estado del servicio", "error");
+      Swal.fire("Error", `No se pudo actualizar el estado del servicio: ${error.message}`, "error");
     }
   };
 

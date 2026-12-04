@@ -12,7 +12,7 @@ export default function AsignarServicios() {
 
   const [servicio, setServicio] = useState('');
   const [descripcion, setDescripcion] = useState('');
-  const [trabajador, setTrabajador] = useState('');
+  const [trabajadorId, setTrabajadorId] = useState('');
   const [fecha, setFecha] = useState('');
   const [servicios, setServicios] = useState([]);
   const [trabajadoresRegistrados, setTrabajadoresRegistrados] = useState([]);
@@ -82,7 +82,7 @@ export default function AsignarServicios() {
   }, [cargarDatos]);
 
   const handleAsignarServicio = async () => {
-    if (!servicio || !descripcion || !trabajador || !fecha) {
+    if (!servicio || !descripcion || !trabajadorId || !fecha) {
       Swal.fire('Campos incompletos', 'Complete todos los campos', 'warning');
       return;
     }
@@ -90,7 +90,7 @@ export default function AsignarServicios() {
     const nuevoServicio = {
       servicio,
       descripcion,
-      trabajador,
+      trabajadorId: Number(trabajadorId),
       fecha,
       estado: 'Pendiente'
     };
@@ -110,7 +110,7 @@ export default function AsignarServicios() {
       setServicios((serviciosActuales) => [...serviciosActuales, servicioGuardado]);
       setServicio('');
       setDescripcion('');
-      setTrabajador('');
+      setTrabajadorId('');
       setFecha('');
       Swal.fire('Éxito', 'Servicio asignado correctamente', 'success');
     } catch (error) {
@@ -211,8 +211,8 @@ export default function AsignarServicios() {
             />
 
             <select
-              value={trabajador}
-              onChange={(e) => setTrabajador(e.target.value)}
+              value={trabajadorId}
+              onChange={(e) => setTrabajadorId(e.target.value)}
             >
               <option value="">
                 {trabajadoresRegistrados.length === 0
@@ -227,7 +227,7 @@ export default function AsignarServicios() {
                   t.correo;
 
                 return (
-                  <option key={t.id} value={nombreCompleto}>
+                  <option key={t.id} value={t.id}>
                     {nombreCompleto}
                   </option>
                 );
