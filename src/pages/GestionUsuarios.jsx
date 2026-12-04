@@ -9,6 +9,12 @@ import {
 import NavbarJefe from '../components/NavbarJefe';
 import '../css/GestionUsuarios.css';
 
+const ROLES_USUARIO = [
+  { value: 'ADMIN', label: 'ADMIN' },
+  { value: 'MECANICO', label: 'MECANICO' },
+  { value: 'TRABAJADOR', label: 'TRABAJADOR' },
+];
+
 const ESTADO_INICIAL_USUARIO = {
   firstName: '',
   lastName: '',
@@ -16,7 +22,6 @@ const ESTADO_INICIAL_USUARIO = {
   phone: '',
   password: '',
   role: 'MECANICO',
-  trabajadorId: '',
 };
 
 function GestionUsuarios() {
@@ -102,10 +107,7 @@ function GestionUsuarios() {
 
     setCargando(true);
     try {
-      await crearUsuario({
-        ...form,
-        trabajadorId: Number(form.trabajadorId),
-      });
+      await crearUsuario(form);
 
       setForm(ESTADO_INICIAL_USUARIO);
       setMostrarForm(false);
@@ -119,8 +121,13 @@ function GestionUsuarios() {
         showConfirmButton: false,
       });
     } catch (err) {
-      setError(err.message || 'No se pudo crear el usuario');
-      Swal.fire('Error', err.message || 'No se pudo crear el usuario', 'error');
+      const mensaje =
+        err.response?.data?.mensaje ||
+        err.response?.data?.detail ||
+        err.message ||
+        'No se pudo crear el usuario';
+      setError(mensaje);
+      Swal.fire('Error', mensaje, 'error');
     } finally {
       setCargando(false);
     }
@@ -243,10 +250,9 @@ function GestionUsuarios() {
             onChange={(e) => setFiltroRol(e.target.value)}
           >
             <option value="TODOS">Todos los roles</option>
-            <option value="ADMIN">ADMIN</option>
-            <option value="ADMINISTRATIVO">ADMINISTRATIVO</option>
-            <option value="AUXILIAR">AUXILIAR</option>
-            <option value="MECANICO">MECANICO</option>
+            {ROLES_USUARIO.map((rol) => (
+              <option key={rol.value} value={rol.value}>{rol.label}</option>
+            ))}
           </select>
         </div>
 
@@ -305,11 +311,14 @@ function GestionUsuarios() {
                 type="email"
                 name="email"
                 className="form-control"
-                placeholder="usuario@taller.com"
+                placeholder="usuario@correo.com"
                 value={form.email}
                 onChange={handleChange}
                 required
               />
+              <small className="form-text text-muted">
+                Puedes usar cualquier correo válido; también servirá para recuperar la cuenta.
+              </small>
             </div>
 
             <div className="col-md-6">
@@ -330,27 +339,18 @@ function GestionUsuarios() {
                 type="password"
                 name="password"
                 className="form-control"
-                placeholder="Mínimo 6 caracteres"
+                placeholder="Mínimo 12 caracteres"
                 value={form.password}
                 onChange={handleChange}
+                minLength={12}
+                maxLength={128}
+                pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{12,128}"
+                title="Usa entre 12 y 128 caracteres, con mayúscula, minúscula y número."
                 required
               />
             </div>
 
-            <div className="col-md-3">
-              <label className="form-label">ID Trabajador</label>
-              <input
-                type="number"
-                name="trabajadorId"
-                className="form-control"
-                placeholder="ID Trabajador"
-                value={form.trabajadorId}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            <div className="col-md-3">
+            <div className="col-md-6">
               <label className="form-label">Rol</label>
               <select
                 name="role"
@@ -358,10 +358,9 @@ function GestionUsuarios() {
                 value={form.role}
                 onChange={handleChange}
               >
-                <option value="ADMIN">ADMIN</option>
-                <option value="ADMINISTRATIVO">ADMINISTRATIVO</option>
-                <option value="AUXILIAR">AUXILIAR</option>
-                <option value="MECANICO">MECANICO</option>
+                {ROLES_USUARIO.map((rol) => (
+                  <option key={rol.value} value={rol.value}>{rol.label}</option>
+                ))}
               </select>
             </div>
 
@@ -419,10 +418,9 @@ function GestionUsuarios() {
                       style={{ minWidth: '145px' }}
                       disabled={!usuario.isActive}
                     >
-                      <option value="ADMIN">ADMIN</option>
-                      <option value="ADMINISTRATIVO">ADMINISTRATIVO</option>
-                      <option value="AUXILIAR">AUXILIAR</option>
-                      <option value="MECANICO">MECANICO</option>
+                      {ROLES_USUARIO.map((rol) => (
+                        <option key={rol.value} value={rol.value}>{rol.label}</option>
+                      ))}
                     </select>
                   </td>
                   <td>
