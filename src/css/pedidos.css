@@ -26,13 +26,14 @@
 .formulario::before {
   content: "NUEVA ORDEN DE PEDIDO";
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 1.35rem;
+  font-size: 1.4rem;
   font-weight: 700;
   letter-spacing: 1px;
   padding-bottom: 14px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: linear-gradient(90deg, #ffffff, #ff8a3d);
-  -webkit-text-fill-color: transparent;
+  background: transparent;
+  color: #ffffff;
+  text-shadow: 0 2px 14px rgba(255, 94, 26, 0.35);
 }
 
 .formulario .input-group {
@@ -143,6 +144,48 @@
   filter: brightness(1.06);
 }
 
+/* =========================================================
+   MODO CLARO
+   ========================================================= */
+body.tema-claro .formulario {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+}
+
+body.tema-claro .formulario::before {
+  color: #0f172a;
+  border-bottom-color: #e2e8f0;
+  text-shadow: none;
+}
+
+body.tema-claro .formulario label,
+body.tema-claro .formulario .form-label {
+  color: #334155;
+}
+
+body.tema-claro .formulario .rol,
+body.tema-claro .formulario .proveedor,
+body.tema-claro .formulario .importancia,
+body.tema-claro .formulario .pagom {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+body.tema-claro .formulario .input-group {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+
+body.tema-claro .formulario .form-check-inline {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+
+body.tema-claro .formulario .form-check-label {
+  color: #0f172a;
+}
+
 @media (max-width: 600px) {
   .formulario {
     padding: 22px 18px;
@@ -154,4 +197,17 @@
     border-left: none !important;
     border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
   }
+}
+.formulario::before {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: transparent !important;
+}
+
+body.tema-claro .formulario::before {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  border-bottom-color: #e2e8f0 !important;
+  text-shadow: none !important;
+  background: transparent !important;
 }
