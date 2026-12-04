@@ -17,6 +17,31 @@ export default function AsignarServicios() {
   const [servicios, setServicios] = useState([]);
   const [trabajadoresRegistrados, setTrabajadoresRegistrados] = useState([]);
 
+  // Estado sincronizado con la clase tema-claro del body
+  const [esClaro, setEsClaro] = useState(() =>
+    localStorage.getItem('tema') === 'claro' ||
+    (!localStorage.getItem('tema') && document.body.classList.contains('tema-claro'))
+  );
+
+  const alternarTema = () => {
+    const nuevoEstado = !esClaro;
+    setEsClaro(nuevoEstado);
+    if (nuevoEstado) {
+      document.body.classList.add('tema-claro');
+      localStorage.setItem('tema', 'claro');
+    } else {
+      document.body.classList.remove('tema-claro');
+      localStorage.setItem('tema', 'oscuro');
+    }
+  };
+
+  useEffect(() => {
+    const temaGuardado = localStorage.getItem('tema');
+    if (temaGuardado === 'claro') {
+      document.body.classList.add('tema-claro');
+    }
+  }, []);
+
   const obtenerHeadersAuth = useCallback((conJson = false) => {
     const token = sessionStorage.getItem('token');
     const headers = {};
@@ -53,8 +78,7 @@ export default function AsignarServicios() {
   }, [obtenerHeadersAuth]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    cargarDatos();
+    void Promise.resolve().then(cargarDatos);
   }, [cargarDatos]);
 
   const handleAsignarServicio = async () => {
@@ -132,7 +156,17 @@ export default function AsignarServicios() {
   return (
     <div className="pantalla-servicios">
       <div className="encabezado">
-        <button type="button" onClick={logout}>Cerrar Sesión</button>
+        <button
+          type="button"
+          className="btn-tema-toggle"
+          onClick={alternarTema}
+        >
+          {esClaro ? '🌙 Modo Oscuro' : '☀️ Modo Claro'}
+        </button>
+
+        <button type="button" onClick={logout}>
+          Cerrar Sesión
+        </button>
       </div>
 
       <div className="modulo">

@@ -2,8 +2,8 @@ import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import { CerrarSesion } from "../utils/CerrarSesion.js";
-import "../css/Trabajadores.css";
 import mecanico from "../assets/macanicoEjemplo.png";
+import "../css/Trabajadores.css";
 
 const API_MIS_TRABAJOS = "http://localhost:8080/api/servicios/mis-trabajos";
 const API_SERVICIOS = "http://localhost:8080/api/servicios";
@@ -17,6 +17,32 @@ function Trabajador() {
 
   const [esActivo, setEsActivo] = useState(true);
   const [servicios, setServicios] = useState([]);
+
+  // Estado sincronizado con la clase tema-claro del body
+  const [esClaro, setEsClaro] = useState(() =>
+    localStorage.getItem("tema") === "claro" ||
+    document.body.classList.contains("tema-claro")
+  );
+
+  const alternarTema = () => {
+    const nuevoEstado = !esClaro;
+    setEsClaro(nuevoEstado);
+    if (nuevoEstado) {
+      document.body.classList.add("tema-claro");
+      localStorage.setItem("tema", "claro");
+    } else {
+      document.body.classList.remove("tema-claro");
+      localStorage.setItem("tema", "oscuro");
+    }
+  };
+
+  useEffect(() => {
+    const temaGuardado = localStorage.getItem("tema");
+    if (temaGuardado === "claro") {
+      document.body.classList.add("tema-claro");
+    }
+  }, []);
+
   const hora = new Date().getHours();
   const saludo = hora < 12
     ? "¡Buenos días!"
@@ -51,7 +77,6 @@ function Trabajador() {
   }, [obtenerHeadersAuth]);
 
   useEffect(() => {
-    // La carga es asíncrona; el estado se actualiza al recibir la respuesta.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     cargarServicios();
   }, [cargarServicios]);
@@ -111,6 +136,13 @@ function Trabajador() {
         </div>
 
         <nav>
+          <button
+            type="button"
+            className="btn-tema-toggle"
+            onClick={alternarTema}
+          >
+            {esClaro ? "🌙 Modo Oscuro" : "☀️ Modo Claro"}
+          </button>
           <button type="button" onClick={cargarServicios}>
             Actualizar Trabajos
           </button>
