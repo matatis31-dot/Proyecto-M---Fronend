@@ -409,7 +409,6 @@ body.tema-claro .formulario .pagom {
 
 body.tema-claro .formulario::before {
   background: linear-gradient(90deg, #1c1b18, #ff5e1a);
-  -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 

@@ -6,6 +6,7 @@ import '../css/proveedores.css';
 const API_URL = "http://localhost:8080/api/v1/proveedores";
 
 const FORM_INICIAL = {
+    nit: "",
     proveedor: "",
     telefono: "",
     correo: "",
@@ -49,12 +50,16 @@ function Proveedores() {
                 headers: getAuthHeaders(false)
             });
 
-            if (!respuesta.ok) throw new Error(`Error HTTP ${respuesta.status}`);
+            if (!respuesta.ok) {
+                const error = await respuesta.json().catch(() => null);
+                throw new Error(error?.mensaje || error?.detail || `Error HTTP ${respuesta.status}`);
+            }
 
             const datos = await respuesta.json();
 
             const listaNormalizada = (Array.isArray(datos) ? datos : datos.content || []).map((p) => ({
                 id: p.idProveedor ?? p.id,
+                nit: p.nit ?? "",
                 proveedor: p.nombreEmpresa ?? p.nombre ?? "",
                 telefono: p.telefonoContacto ?? p.telefono ?? "",
                 correo: p.correoContacto ?? p.correo ?? "",
@@ -65,7 +70,7 @@ function Proveedores() {
             setProveedores(listaNormalizada);
         } catch (error) {
             if (error.name !== 'AbortError') {
-                Swal.fire("Error", "No se pudo conectar con la base de datos", "error");
+                Swal.fire("Error", error.message || "No se pudo conectar con la base de datos", "error");
             }
         } finally {
             if (!signal?.aborted) setCargando(false);
@@ -98,6 +103,7 @@ function Proveedores() {
     const abrirModalEditar = (p) => {
         setEditandoId(p.id);
         setFormData({
+            nit: p.nit,
             proveedor: p.proveedor,
             telefono: p.telefono,
             correo: p.correo,
@@ -110,13 +116,14 @@ function Proveedores() {
     const guardarProveedor = async (e) => {
         e.preventDefault();
 
-        const { proveedor, telefono, correo, ciudad, estado } = formData;
-        if (!proveedor.trim() || !telefono.trim() || !correo.trim() || !ciudad.trim()) {
+        const { nit, proveedor, telefono, correo, ciudad, estado } = formData;
+        if (!nit.trim() || !proveedor.trim() || !telefono.trim() || !correo.trim() || !ciudad.trim()) {
             Swal.fire("Campos incompletos", "Debe completar todos los campos", "warning");
             return;
         }
 
         const payload = {
+            nit: nit.trim(),
             nombreEmpresa: proveedor.trim(),
             telefonoContacto: telefono.trim(),
             correoContacto: correo.trim(),
@@ -137,7 +144,8 @@ function Proveedores() {
 
             if (!respuesta.ok) {
                 const errData = await respuesta.json().catch(() => null);
-                throw new Error(errData?.message || "No se pudo guardar la información");
+                const mensaje = errData?.mensaje || errData?.detail || errData?.message;
+                throw new Error(mensaje || `No se pudo guardar la información (HTTP ${respuesta.status})`);
             }
 
             Swal.fire(
@@ -349,6 +357,18 @@ function Proveedores() {
 
                             <form onSubmit={guardarProveedor}>
                                 <div className="modal-body">
+                                    <div className="mb-2">
+                                        <input
+                                            type="text"
+                                            name="nit"
+                                            className="form-control"
+                                            placeholder="NIT"
+                                            value={formData.nit}
+                                            onChange={handleChange}
+                                            maxLength={20}
+                                            required
+                                        />
+                                    </div>
                                     <div className="mb-2">
                                         <input
                                             type="text"

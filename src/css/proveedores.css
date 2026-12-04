@@ -1,8 +1,22 @@
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap');
 
 /* =========================================================
-   PROVEEDORES — GESTIÓN ESTRATÉGICA DE ALIADOS
+   PROVEEDORES — GESTIÓN ESTRATÉGICA DE ALIADOS (CYBER-GARAGE)
    ========================================================= */
+html, body, #root {
+  min-height: 100vh !important;
+  background-color: #07090f !important;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(255, 94, 26, 0.14) 0%, transparent 38%),
+    radial-gradient(circle at 88% 80%, rgba(0, 229, 255, 0.11) 0%, transparent 40%),
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px !important;
+  background-attachment: fixed !important;
+  color: #f1f5f9 !important;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+}
+
 .page-proveedores {
   min-height: 100vh;
   padding: 28px 20px 54px;
@@ -48,7 +62,7 @@
 }
 
 .page-proveedores .card {
-  background: rgba(14, 19, 31, 0.85);
+  background: rgba(14, 19, 31, 0.88);
   backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-top: 3px solid #00e5ff;
@@ -83,11 +97,14 @@
   margin-top: 6px;
 }
 
+/* Tabla y arreglo sólido de hover Bootstrap 5 */
 .page-proveedores .table {
-  --bs-table-bg: transparent;
-  --bs-table-color: #e2e8f0;
-  --bs-table-border-color: rgba(255, 255, 255, 0.06);
-  color: #e2e8f0;
+  --bs-table-bg: transparent !important;
+  --bs-table-color: #e2e8f0 !important;
+  --bs-table-border-color: rgba(255, 255, 255, 0.06) !important;
+  --bs-table-hover-bg: #1b2236 !important;
+  --bs-table-hover-color: #ffffff !important;
+  color: #e2e8f0 !important;
   margin-bottom: 0;
 }
 
@@ -96,23 +113,30 @@
   font-size: 0.76rem;
   text-transform: uppercase;
   letter-spacing: 0.9px;
-  background: #141c2f;
-  color: #00e5ff;
+  background: #141c2f !important;
+  color: #00e5ff !important;
   border-bottom: 1px solid rgba(0, 229, 255, 0.25);
   padding: 14px 12px;
 }
 
 .page-proveedores .table td {
-  background: transparent;
-  color: #e2e8f0;
+  background: transparent !important;
+  color: #e2e8f0 !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   padding: 14px 12px;
   vertical-align: middle;
+  box-shadow: none !important;
 }
 
-.page-proveedores .table-hover tbody tr:hover td {
-  background: rgba(255, 94, 26, 0.08);
-  color: #ffffff;
+.page-proveedores .table-hover tbody tr:hover,
+.page-proveedores .table-hover tbody tr:hover td,
+.page-proveedores .table-hover tbody tr:hover th {
+  background: #1b2236 !important;
+  background-color: #1b2236 !important;
+  --bs-table-bg-state: #1b2236 !important;
+  --bs-table-accent-bg: #1b2236 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
 }
 
 .page-proveedores .input-dark {
@@ -144,4 +168,26 @@
   border: 1px solid rgba(255, 94, 26, 0.35) !important;
   border-radius: 18px;
   box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
+}
+
+/* Modo Claro */
+body.tema-claro .page-proveedores .encabezado,
+body.tema-claro .page-proveedores .card {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
+}
+
+body.tema-claro .page-proveedores .encabezado h2,
+body.tema-claro .page-proveedores .card h2,
+body.tema-claro .page-proveedores .card h3,
+body.tema-claro .page-proveedores .table td {
+  color: #0f172a !important;
+}
+
+body.tema-claro .page-proveedores .table-hover tbody tr:hover,
+body.tema-claro .page-proveedores .table-hover tbody tr:hover td {
+  background: #fff3ed !important;
+  background-color: #fff3ed !important;
+  color: #0f172a !important;
 }

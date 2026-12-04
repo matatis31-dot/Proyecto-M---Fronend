@@ -1,139 +1,241 @@
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap');
 
-/* =========================================================
-   INVENTARIO — CONTROL DE STOCK Y REPUESTOS
-   ========================================================= */
-.dashboard-layout {
-  display: flex;
-  min-height: 100vh;
+html, body, #root {
+  min-height: 100vh !important;
+  background-color: #07090f !important;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(255, 94, 26, 0.14) 0%, transparent 38%),
+    radial-gradient(circle at 88% 80%, rgba(0, 229, 255, 0.11) 0%, transparent 40%),
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px !important;
+  background-attachment: fixed !important;
+  color: #f1f5f9 !important;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
 }
 
+.dashboard-layout {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 100vh !important;
+}
+
+/* Barra superior oscura */
 .navbar-superior {
-  width: 260px;
-  background: rgba(10, 14, 24, 0.95);
-  backdrop-filter: blur(20px);
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 24px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1030 !important;
+  width: 100% !important;
+  background: rgba(9, 12, 20, 0.92) !important;
+  backdrop-filter: blur(18px) !important;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.35) !important;
+  padding: 12px 28px !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 16px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6) !important;
 }
 
 .navbar-logo {
-  text-align: center;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
 }
 
 .navbar-logo img {
-  width: 60px;
-  height: 60px;
-  object-fit: contain;
-  filter: drop-shadow(0 0 14px rgba(0, 229, 255, 0.4));
+  width: 44px !important;
+  height: 44px !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 0 12px rgba(0, 229, 255, 0.45)) !important;
 }
 
 .navbar-logo h2 {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 1.6rem;
-  letter-spacing: 1.5px;
-  color: #ffffff;
-  margin: 10px 0 2px;
+  font-family: 'Bebas Neue', sans-serif !important;
+  font-size: 1.75rem !important;
+  letter-spacing: 2px !important;
+  color: #ffffff !important;
+  margin: 0 !important;
+  line-height: 1 !important;
 }
 
 .navbar-logo p {
-  color: #00e5ff;
-  font-size: 0.82rem;
+  color: #00e5ff !important;
+  font-size: 0.76rem !important;
+  font-weight: 600 !important;
+  margin: 2px 0 0 !important;
 }
 
 .navbar-menu {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
 }
 
-.navbar-menu a,
+.navbar-menu a {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 8px 14px !important;
+  border-radius: 10px !important;
+  color: #ffffff !important;
+  background: rgba(0, 229, 255, 0.14) !important;
+  border: 1px solid rgba(0, 229, 255, 0.35) !important;
+  font-weight: 600 !important;
+  font-size: 0.85rem !important;
+  text-decoration: none !important;
+}
+
 .navbar-menu button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  border-radius: 12px;
-  border: none;
-  background: transparent;
-  color: #94a3b8;
-  font-weight: 600;
-  text-decoration: none;
-  transition: all 0.22s ease;
-}
-
-.navbar-menu a:hover,
-.navbar-menu a.active,
-.navbar-menu button:hover {
-  background: rgba(0, 229, 255, 0.14);
-  color: #ffffff;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 8px 18px !important;
+  border-radius: 999px !important;
+  border: none !important;
+  background: linear-gradient(135deg, #ff5e1a 0%, #ff8a3d 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  font-size: 0.85rem !important;
+  cursor: pointer !important;
+  box-shadow: 0 6px 20px rgba(255, 94, 26, 0.38) !important;
 }
 
 .dashboard-main {
-  flex: 1;
-  padding: 28px clamp(16px, 3vw, 38px);
-  min-width: 0;
+  max-width: 1280px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  padding: 28px 20px 60px !important;
+  flex: 1 !important;
 }
 
-.topbar {
-  background: linear-gradient(125deg, rgba(16, 22, 36, 0.95) 0%, rgba(28, 36, 58, 0.9) 100%);
-  border: 1px solid rgba(0, 229, 255, 0.28);
-  border-left: 5px solid #00e5ff;
-  border-radius: 18px;
-  padding: 22px 26px;
-  margin-bottom: 24px;
+/* Hero Banner */
+.inventario-hero {
+  background: linear-gradient(125deg, rgba(16, 22, 36, 0.94) 0%, rgba(28, 36, 58, 0.88) 100%) !important;
+  border: 1px solid rgba(0, 229, 255, 0.32) !important;
+  border-left: 5px solid #00e5ff !important;
+  border-radius: 20px !important;
+  padding: 24px 28px !important;
+  margin-bottom: 24px !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55) !important;
 }
 
-.topbar h1 {
-  font-family: 'Space Grotesk', sans-serif;
-  color: #ffffff;
-  font-size: 1.7rem;
-  font-weight: 700;
-  margin: 0;
+.inventario-hero-tag {
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 0.72rem !important;
+  letter-spacing: 1.4px !important;
+  text-transform: uppercase !important;
+  color: #00e5ff !important;
+  background: rgba(0, 229, 255, 0.12) !important;
+  border: 1px solid rgba(0, 229, 255, 0.3) !important;
+  padding: 4px 12px !important;
+  border-radius: 999px !important;
+  display: inline-block !important;
+  margin-bottom: 8px !important;
 }
 
-.topbar p {
-  color: #94a3b8;
-  margin: 4px 0 0;
+.inventario-hero h1 {
+  font-family: 'Bebas Neue', sans-serif !important;
+  font-size: 2.3rem !important;
+  letter-spacing: 2px !important;
+  color: #ffffff !important;
+  margin: 0 !important;
 }
 
-.inventario-info {
-  margin-bottom: 26px;
+.inventario-hero p {
+  color: #94a3b8 !important;
+  margin: 4px 0 0 !important;
 }
 
+/* KPI Cards */
 .card-resumen {
-  background: rgba(14, 19, 31, 0.88);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-top: 3px solid #00e5ff;
-  border-radius: 18px;
-  padding: 22px;
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  background: rgba(14, 19, 31, 0.9) !important;
+  backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-top: 3px solid #00e5ff !important;
+  border-radius: 18px !important;
+  padding: 20px 22px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 18px !important;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45) !important;
 }
 
-.card-resumen:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 20px 44px rgba(0, 229, 255, 0.14);
+.card-resumen.kpi-activos { border-top-color: #10b981 !important; }
+.card-resumen.kpi-bajo    { border-top-color: #f59e0b !important; }
+.card-resumen.kpi-sin     { border-top-color: #ef4444 !important; }
+
+.card-resumen i {
+  font-size: 1.7rem !important;
+  padding: 14px !important;
+  border-radius: 14px !important;
 }
 
-.card-resumen h4,
-.card-resumen span {
-  color: #94a3b8;
-  font-size: 0.88rem;
-  text-transform: uppercase;
-  font-weight: 600;
+.card-resumen.kpi-activos i { background: rgba(16, 185, 129, 0.14) !important; color: #34d399 !important; }
+.card-resumen.kpi-bajo i    { background: rgba(245, 158, 11, 0.14) !important; color: #fbbf24 !important; }
+.card-resumen.kpi-sin i     { background: rgba(239, 68, 68, 0.14) !important; color: #f87171 !important; }
+
+.card-resumen h3 {
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 2rem !important;
+  font-weight: 700 !important;
+  color: #ffffff !important;
+  margin: 0 !important;
 }
 
-.card-resumen h2,
-.card-resumen .numero {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 2rem;
-  font-weight: 700;
-  color: #00e5ff;
-  margin-top: 8px;
+.card-resumen p {
+  color: #94a3b8 !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  margin: 2px 0 0 !important;
+}
+
+/* Panel Tabla */
+.panel-table {
+  background: rgba(14, 19, 31, 0.9) !important;
+  backdrop-filter: blur(18px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-top: 3px solid #00e5ff !important;
+  border-radius: 22px !important;
+  padding: 26px 28px !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6) !important;
+}
+
+.cabecera-tabla > div:first-child span {
+  font-family: 'Space Grotesk', sans-serif !important;
+  font-size: 1.5rem !important;
+  font-weight: 700 !important;
+  color: #ffffff !important;
+}
+
+.buscador-inventario {
+  background: #090d16 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #f1f5f9 !important;
+  border-radius: 999px !important;
+  padding: 8px 18px !important;
+  font-size: 0.85rem !important;
+  min-width: 220px !important;
+}
+
+.inv-pill {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #cbd5e1 !important;
+  padding: 6px 13px !important;
+  border-radius: 999px !important;
+  font-size: 0.76rem !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+}
+
+.inv-pill.activo,
+.inv-pill:hover {
+  background: rgba(0, 229, 255, 0.2) !important;
+  border-color: #00e5ff !important;
+  color: #ffffff !important;
 }
 
 .btn-inventario,
@@ -142,25 +244,38 @@
   color: #ffffff !important;
   border: none !important;
   border-radius: 10px !important;
-  padding: 10px 18px !important;
+  padding: 9px 18px !important;
   font-weight: 700 !important;
-  box-shadow: 0 6px 20px rgba(0, 198, 255, 0.3);
-  transition: all 0.22s ease;
+  box-shadow: 0 6px 20px rgba(0, 198, 255, 0.3) !important;
 }
 
-.btn-inventario:hover,
-.btn-registrar:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 26px rgba(0, 198, 255, 0.48);
+.tabla-inventario .table {
+  --bs-table-bg: transparent !important;
+  --bs-table-color: #e2e8f0 !important;
+  --bs-table-border-color: rgba(255, 255, 255, 0.06) !important;
+  color: #e2e8f0 !important;
 }
 
-@media (max-width: 992px) {
-  .dashboard-layout {
-    flex-direction: column;
-  }
-  .navbar-superior {
-    width: 100%;
-    border-right: none;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  }
+.tabla-inventario .table thead th {
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 0.75rem !important;
+  text-transform: uppercase !important;
+  background: #141c2f !important;
+  color: #00e5ff !important;
+  padding: 14px 12px !important;
+}
+
+.tabla-inventario .table tbody td {
+  padding: 14px 12px !important;
+  background: transparent !important;
+  color: #e2e8f0 !important;
+  box-shadow: none !important;
+}
+
+.tabla-inventario .table tbody tr:hover,
+.tabla-inventario .table tbody tr:hover td {
+  background: #1b2236 !important;
+  background-color: #1b2236 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
 }

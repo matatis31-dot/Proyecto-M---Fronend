@@ -17,7 +17,7 @@ html, body, #root {
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
 }
 
-/* Barra superior unificada */
+/* Barra superior unificada (para vista Cliente) */
 .navbar-clientes-pro {
   position: sticky;
   top: 0;
@@ -67,24 +67,6 @@ html, body, #root {
   display: flex;
   align-items: center;
   gap: 10px;
-}
-
-.btn-volver-panel {
-  background: rgba(255, 255, 255, 0.06);
-  color: #e2e8f0;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  padding: 8px 16px;
-  border-radius: 999px;
-  font-size: 0.84rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.btn-volver-panel:hover {
-  background: rgba(0, 229, 255, 0.15);
-  border-color: #00e5ff;
-  color: #ffffff;
 }
 
 .btn-cerrar-sesion-pro {
@@ -263,11 +245,13 @@ html, body, #root {
   box-shadow: 0 10px 26px rgba(255, 94, 26, 0.55);
 }
 
+/* Tabla y arreglo de hover Bootstrap 5 */
 .contenedor-principal .table {
   --bs-table-bg: transparent !important;
   --bs-table-color: #e2e8f0 !important;
   --bs-table-border-color: rgba(255, 255, 255, 0.06) !important;
-  --bs-table-hover-bg: rgba(255, 94, 26, 0.08) !important;
+  --bs-table-hover-bg: rgba(255, 94, 26, 0.14) !important;
+  --bs-table-hover-color: #ffffff !important;
   color: #e2e8f0 !important;
   margin-bottom: 0;
 }
@@ -287,6 +271,15 @@ html, body, #root {
   padding: 14px 12px;
   background: transparent !important;
   color: #e2e8f0 !important;
+  box-shadow: none !important;
+}
+
+.contenedor-principal .table-hover > tbody > tr:hover > * {
+  --bs-table-bg-state: rgba(255, 94, 26, 0.14) !important;
+  --bs-table-accent-bg: rgba(255, 94, 26, 0.14) !important;
+  background-color: rgba(255, 94, 26, 0.14) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
 }
 
 .placa-badge {
@@ -348,5 +341,27 @@ body.tema-claro .clientes-hero h1,
 body.tema-claro .cliente-kpi-val,
 body.tema-claro .cabecera-tabla h2,
 body.tema-claro .contenedor-principal .table tbody td {
+  color: #0f172a !important;
+}
+
+body.tema-claro .contenedor-principal .table-hover > tbody > tr:hover > * {
+  background-color: rgba(255, 94, 26, 0.08) !important;
+  color: #0f172a !important;
+}
+.contenedor-principal .table-hover tbody tr:hover,
+.contenedor-principal .table-hover tbody tr:hover td,
+.contenedor-principal .table-hover tbody tr:hover th {
+  background: #1b2236 !important;
+  background-color: #1b2236 !important;
+  --bs-table-bg-state: #1b2236 !important;
+  --bs-table-accent-bg: #1b2236 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+body.tema-claro .contenedor-principal .table-hover tbody tr:hover,
+body.tema-claro .contenedor-principal .table-hover tbody tr:hover td {
+  background: #fff3ed !important;
+  background-color: #fff3ed !important;
   color: #0f172a !important;
 }
