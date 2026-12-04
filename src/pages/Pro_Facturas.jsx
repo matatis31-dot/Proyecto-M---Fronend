@@ -37,13 +37,16 @@ function Pro_Facturas() {
         signal,
         headers: authHeaders()
       });
-      if (!respuesta.ok) throw new Error('Error en la respuesta del servidor');
+      if (!respuesta.ok) {
+        const error = await respuesta.json().catch(() => null);
+        throw new Error(error?.mensaje || error?.detail || `Error HTTP ${respuesta.status}`);
+      }
       const datos = await respuesta.json();
       setFacturas(Array.isArray(datos) ? datos : []);
     } catch (error) {
       if (error.name !== 'AbortError') {
         console.error(error);
-        alertDark.fire({ icon: 'error', title: 'Error de conexión', text: 'No se pudieron cargar las facturas.' });
+        alertDark.fire({ icon: 'error', title: 'Error de conexión', text: error.message || 'No se pudieron cargar las facturas.' });
       }
     }
   }, [authHeaders]);
@@ -56,8 +59,6 @@ function Pro_Facturas() {
   }, [cargarDatos]);
 
   const subtotal = Number(formulario.subtotal) || 0;
-  const iva = subtotal * 0.19;
-  const total = subtotal + iva;
 
   const manejarCambio = (e) => {
     const { name, value } = e.target;
@@ -90,8 +91,6 @@ function Pro_Facturas() {
       numeroFactura: formulario.numeroFactura.trim(),
       fecha: formulario.fecha,
       subtotal,
-      iva: Number(iva.toFixed(2)),
-      total: Number(total.toFixed(2)),
       formaPago: formulario.formaPago,
       estado: formulario.estado
     };
@@ -102,12 +101,15 @@ function Pro_Facturas() {
         headers: authHeaders(true),
         body: JSON.stringify(payload)
       });
-      if (!respuesta.ok) throw new Error('Error al procesar la solicitud');
+      if (!respuesta.ok) {
+        const error = await respuesta.json().catch(() => null);
+        throw new Error(error?.mensaje || error?.detail || `Error HTTP ${respuesta.status}`);
+      }
       await cargarDatos();
       cerrarModal();
     } catch (error) {
       console.error(error);
-      alertDark.fire({ icon: 'error', title: 'Error', text: 'No se pudo guardar la factura.' });
+      alertDark.fire({ icon: 'error', title: 'Error', text: error.message || 'No se pudo guardar la factura.' });
     }
   };
 
@@ -140,11 +142,14 @@ function Pro_Facturas() {
         method: 'DELETE',
         headers: authHeaders()
       });
-      if (!respuesta.ok) throw new Error('Error al eliminar');
+      if (!respuesta.ok) {
+        const error = await respuesta.json().catch(() => null);
+        throw new Error(error?.mensaje || error?.detail || `Error HTTP ${respuesta.status}`);
+      }
       await cargarDatos();
     } catch (error) {
       console.error(error);
-      alertDark.fire({ icon: 'error', title: 'Error', text: 'No se pudo eliminar la factura.' });
+      alertDark.fire({ icon: 'error', title: 'Error', text: error.message || 'No se pudo eliminar la factura.' });
     }
   };
 

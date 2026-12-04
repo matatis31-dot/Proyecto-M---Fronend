@@ -40,7 +40,10 @@ function Pro_Calificacion() {
         signal,
         headers: authHeaders()
       });
-      if (!respuesta.ok) throw new Error('Error al cargar calificaciones');
+      if (!respuesta.ok) {
+        const error = await respuesta.json().catch(() => null);
+        throw new Error(error?.mensaje || error?.detail || `Error HTTP ${respuesta.status}`);
+      }
 
       const datos = await respuesta.json();
       setCalificaciones(Array.isArray(datos) ? datos : []);
@@ -50,7 +53,7 @@ function Pro_Calificacion() {
         alertDark.fire({
           icon: 'error',
           title: 'Error de conexión',
-          text: 'No se pudieron cargar los datos desde el servidor.'
+          text: error.message || 'No se pudieron cargar los datos desde el servidor.'
         });
       }
     }
@@ -112,8 +115,7 @@ function Pro_Calificacion() {
         tiempo: Number(formulario.tiempo),
         calidad: Number(formulario.calidad),
         cumplimiento: Number(formulario.cumplimiento),
-        precio: Number(formulario.precio),
-        promedio: Number(promedioFormulario.toFixed(2))
+        precio: Number(formulario.precio)
       };
 
       const esEdicion = Boolean(editando);
@@ -126,7 +128,10 @@ function Pro_Calificacion() {
         body: JSON.stringify(payload)
       });
 
-      if (!respuesta.ok) throw new Error('Error al procesar la solicitud');
+      if (!respuesta.ok) {
+        const error = await respuesta.json().catch(() => null);
+        throw new Error(error?.mensaje || error?.detail || `Error HTTP ${respuesta.status}`);
+      }
 
       alertDark.fire({
         toast: true,
@@ -144,7 +149,7 @@ function Pro_Calificacion() {
       alertDark.fire({
         icon: 'error',
         title: 'Error',
-        text: 'No se pudo guardar la calificación.'
+        text: error.message || 'No se pudo guardar la calificación.'
       });
     }
   };
@@ -181,7 +186,10 @@ function Pro_Calificacion() {
         method: 'DELETE',
         headers: authHeaders()
       });
-      if (!respuesta.ok) throw new Error('Error al eliminar');
+      if (!respuesta.ok) {
+        const error = await respuesta.json().catch(() => null);
+        throw new Error(error?.mensaje || error?.detail || `Error HTTP ${respuesta.status}`);
+      }
 
       alertDark.fire({
         toast: true,
@@ -198,7 +206,7 @@ function Pro_Calificacion() {
       alertDark.fire({
         icon: 'error',
         title: 'Error',
-        text: 'No se pudo eliminar la calificación.'
+        text: error.message || 'No se pudo eliminar la calificación.'
       });
     }
   };
