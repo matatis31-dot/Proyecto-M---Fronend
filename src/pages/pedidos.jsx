@@ -73,7 +73,7 @@ function Pedidos() {
         try {
             // axios.post(url, cuerpo, configuracion) envía el JSON a /api/pedidos junto con el header Authorization: Bearer <token>
             // 'await' espera la respuesta del servidor y 'respuesta' guarda el status, headers y datos devueltos por el backend
-            const respuesta = await axios.post(API_URL, payload, {
+            await axios.post(API_URL, payload, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }

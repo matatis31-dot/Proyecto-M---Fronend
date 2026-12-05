@@ -156,15 +156,6 @@ function Landing() {
     }
   }
 
-  function abrirRecuperacion(e) {
-    e.preventDefault();
-    document.body.classList.remove('modal-open');
-    document.querySelectorAll('.modal-backdrop').forEach((el) => el.remove());
-    document.body.style.overflow = 'unset';
-    document.body.style.paddingRight = '';
-    navigate('/recuperar-contrasena');
-  }
-
   return (
     <>
       {/* Reglas responsivas integradas para adaptar el diseño a celular, tablet y escritorio */}
@@ -527,7 +518,7 @@ function App() {
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
-      <Route path="/recuperar-contrasena" element={<RecuperarContrasena />} />
+      <Route path="/recuperar-contrasena" element={<RecuperarPassword />} />
 
 <Route
         path="/Inicio"
