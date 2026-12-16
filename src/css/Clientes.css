@@ -1,0 +1,367 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap');
+
+/* =========================================================
+   GESTIÓN DE CLIENTES & VEHÍCULOS — CYBER-GARAGE
+   ========================================================= */
+html, body, #root {
+  min-height: 100vh !important;
+  background-color: #07090f !important;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(255, 94, 26, 0.14) 0%, transparent 38%),
+    radial-gradient(circle at 88% 80%, rgba(0, 229, 255, 0.11) 0%, transparent 40%),
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px !important;
+  background-attachment: fixed !important;
+  color: #f1f5f9 !important;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+}
+
+/* Barra superior unificada (para vista Cliente) */
+.navbar-clientes-pro {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 12px 28px;
+  background: rgba(9, 12, 20, 0.88);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(255, 94, 26, 0.35);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+.navbar-clientes-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.navbar-clientes-logo img {
+  height: 42px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px rgba(255, 94, 26, 0.4));
+}
+
+.navbar-clientes-logo h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.75rem;
+  letter-spacing: 2px;
+  color: #ffffff;
+  margin: 0;
+  line-height: 1;
+}
+
+.navbar-clientes-logo p {
+  margin: 2px 0 0;
+  font-size: 0.75rem;
+  color: #00e5ff;
+  font-weight: 600;
+}
+
+.navbar-clientes-acciones {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-cerrar-sesion-pro {
+  background: linear-gradient(135deg, #ff5e1a 0%, #ff8a3d 100%);
+  color: #ffffff;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  box-shadow: 0 6px 20px rgba(255, 94, 26, 0.38);
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.btn-cerrar-sesion-pro:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(255, 94, 26, 0.58);
+}
+
+/* Contenedor principal */
+.clientes-page-wrap {
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 28px 20px 60px;
+}
+
+/* Hero con vehículo */
+.clientes-hero {
+  background: linear-gradient(125deg, rgba(16, 22, 36, 0.94) 0%, rgba(28, 36, 58, 0.88) 100%);
+  border: 1px solid rgba(255, 94, 26, 0.32);
+  border-left: 5px solid #ff5e1a;
+  border-radius: 22px;
+  padding: 22px 30px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+.clientes-hero-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #00e5ff;
+  background: rgba(0, 229, 255, 0.12);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  padding: 4px 12px;
+  border-radius: 999px;
+  display: inline-block;
+  margin-bottom: 8px;
+}
+
+.clientes-hero h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2.3rem;
+  letter-spacing: 2px;
+  color: #ffffff;
+  margin: 0;
+}
+
+.clientes-hero p {
+  color: #94a3b8;
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+}
+
+.carro {
+  max-height: 110px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 24px rgba(0, 229, 255, 0.25));
+  animation: floatCar 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes floatCar {
+  from { transform: translateX(0); }
+  to { transform: translateX(-10px); }
+}
+
+/* KPIs */
+.clientes-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.cliente-kpi-card {
+  background: rgba(14, 19, 31, 0.88);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 3px solid #00e5ff;
+  border-radius: 18px;
+  padding: 18px 22px;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+  transition: transform 0.25s ease;
+}
+
+.cliente-kpi-card:hover { transform: translateY(-4px); }
+.cliente-kpi-card.kpi-naranja { border-top-color: #ff5e1a; }
+.cliente-kpi-card.kpi-verde { border-top-color: #10b981; }
+
+.cliente-kpi-label {
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #94a3b8;
+  font-weight: 700;
+}
+
+.cliente-kpi-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.95rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-top: 4px;
+}
+
+/* Contenedor Tabla */
+.contenedor-principal {
+  background: rgba(14, 19, 31, 0.88) !important;
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-top: 3px solid #00e5ff !important;
+  border-radius: 22px !important;
+  padding: 26px 28px !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6) !important;
+}
+
+.cabecera-tabla {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.cabecera-tabla h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+}
+
+.buscador-clientes {
+  background: #090d16 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #f1f5f9 !important;
+  border-radius: 999px !important;
+  padding: 8px 18px !important;
+  font-size: 0.86rem !important;
+  min-width: 240px;
+}
+
+.btn-taller {
+  background: linear-gradient(135deg, #ff5e1a 0%, #ff8a3d 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 10px 18px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 6px 20px rgba(255, 94, 26, 0.35);
+  transition: all 0.22s ease;
+}
+
+.btn-taller:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(255, 94, 26, 0.55);
+}
+
+/* Tabla y arreglo de hover Bootstrap 5 */
+.contenedor-principal .table {
+  --bs-table-bg: transparent !important;
+  --bs-table-color: #e2e8f0 !important;
+  --bs-table-border-color: rgba(255, 255, 255, 0.06) !important;
+  --bs-table-hover-bg: rgba(255, 94, 26, 0.14) !important;
+  --bs-table-hover-color: #ffffff !important;
+  color: #e2e8f0 !important;
+  margin-bottom: 0;
+}
+
+.contenedor-principal .table thead th {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.9px;
+  background: #141c2f !important;
+  color: #00e5ff !important;
+  padding: 14px 12px;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.25);
+}
+
+.contenedor-principal .table tbody td {
+  padding: 14px 12px;
+  background: transparent !important;
+  color: #e2e8f0 !important;
+  box-shadow: none !important;
+}
+
+.contenedor-principal .table-hover > tbody > tr:hover > * {
+  --bs-table-bg-state: rgba(255, 94, 26, 0.14) !important;
+  --bs-table-accent-bg: rgba(255, 94, 26, 0.14) !important;
+  background-color: rgba(255, 94, 26, 0.14) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+.placa-badge {
+  background: #facc15;
+  color: #0f172a;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 2px solid #0f172a;
+  box-shadow: 0 0 0 1px #facc15;
+  display: inline-block;
+}
+
+/* Modal oscuro */
+.clientes-page-wrap .modal-content {
+  background: #101624 !important;
+  color: #f1f5f9 !important;
+  border: 1px solid rgba(0, 229, 255, 0.35) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.78);
+}
+
+.clientes-page-wrap .modal-header {
+  background: linear-gradient(135deg, #151e32, #1c2842);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 19px 19px 0 0;
+}
+
+.clientes-page-wrap .btn-close {
+  filter: invert(1);
+}
+
+.seccion-titulo-modal {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #00e5ff;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 14px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.2);
+}
+
+/* Modo Claro */
+body.tema-claro .navbar-clientes-pro,
+body.tema-claro .clientes-hero,
+body.tema-claro .cliente-kpi-card,
+body.tema-claro .contenedor-principal {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
+}
+
+body.tema-claro .navbar-clientes-logo h2,
+body.tema-claro .clientes-hero h1,
+body.tema-claro .cliente-kpi-val,
+body.tema-claro .cabecera-tabla h2,
+body.tema-claro .contenedor-principal .table tbody td {
+  color: #0f172a !important;
+}
+
+body.tema-claro .contenedor-principal .table-hover > tbody > tr:hover > * {
+  background-color: rgba(255, 94, 26, 0.08) !important;
+  color: #0f172a !important;
+}
+.contenedor-principal .table-hover tbody tr:hover,
+.contenedor-principal .table-hover tbody tr:hover td,
+.contenedor-principal .table-hover tbody tr:hover th {
+  background: #1b2236 !important;
+  background-color: #1b2236 !important;
+  --bs-table-bg-state: #1b2236 !important;
+  --bs-table-accent-bg: #1b2236 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+body.tema-claro .contenedor-principal .table-hover tbody tr:hover,
+body.tema-claro .contenedor-principal .table-hover tbody tr:hover td {
+  background: #fff3ed !important;
+  background-color: #fff3ed !important;
+  color: #0f172a !important;
+}
